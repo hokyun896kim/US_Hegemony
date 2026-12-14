@@ -1,1 +1,1 @@
-{"kind":"us","to":"2026-12-13","from":"2026-12-06","weights":{"qsp":18,"fromHigh":0,"rs6":5},"top5":{"in":[],"out":[]},"radar":{"in":[{"tk":"ETR","nm":"ENTERGY CORP /DE/","sec":"전력 유틸리티","pts":45.1},{"tk":"ISRG","nm":"INTUITIVE SURGICAL INC","sec":"Orthopedic, Prosthetic & Surgical Appliances & Supplies","pts":40.3}],"out":[]},"wake":{"in":[],"out":[]}}
+{"kind":"us","to":"2026-12-14","from":"2026-12-13","weights":{"qsp":18,"fromHigh":0,"rs6":5},"top5":{"in":[],"out":[]},"radar":{"in":[],"out":[]},"wake":{"in":[],"out":[]}}
