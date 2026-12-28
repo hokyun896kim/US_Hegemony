@@ -650,8 +650,13 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   .t5-sec{margin-left:0}
   .t5-rel{white-space:normal}
   /* 바텀시트 */
-  .modal-bg{align-items:flex-end;padding:0}
-  .modal{border-radius:24px 24px 0 0;margin:auto 0 0;max-width:none;animation:sheet .28s cubic-bezier(.2,.8,.2,1);box-shadow:var(--sheet-shadow)}
+  /* 시트는 상태바·다이내믹 아일랜드 아래에서 멈추고, 길면 시트 안에서 스크롤한다.
+     홈 화면 웹앱(black-translucent)은 화면 꼭대기가 상태바 밑이라, 시트가 꼭대기까지
+     올라오면 머리줄과 × 가 가려졌다. 머리줄은 시트 안에서 sticky 라 늘 보인다. */
+  .modal-bg{align-items:flex-end;padding:calc(env(safe-area-inset-top) + 12px) 0 0;overflow:hidden}
+  .modal{border-radius:24px 24px 0 0;margin:auto 0 0;max-width:none;animation:sheet .28s cubic-bezier(.2,.8,.2,1);box-shadow:var(--sheet-shadow);
+    max-height:calc(100vh - env(safe-area-inset-top) - 12px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .modal-head{padding:22px 56px 6px 20px}
   .modal-head::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--hair)}
   .modal-bg .modal .modal-head h2{font-size:20px}
