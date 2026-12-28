@@ -62,9 +62,13 @@ console.log('\n━━ 한국 · 저유동이면 붙는다 (합성) ━━');
   const top = [...d0.window.document.querySelectorAll('#top5Panel .t5-tk')].map(e => e.textContent.trim());
   d0.window.close();
   const mark = Object.fromEntries(top.slice(0, 3).map((tk, i) => [tk, [[4.2e8, 20], [18e8, 20], [9e8, 3]][i]]));
+  // 나머지 TOP5 는 충분한 유동성으로 고정한다. 실데이터에 저유동 종목이 TOP5 에 들면
+  // (2026-12-28 실측: 4번째 종목) 배지가 4개가 되어 데이터에 따라 거짓 실패했다.
+  for (const tk of top.slice(3)) mark[tk] = [500e8, 20];
   let n = 0;
   for (const s of J.subs) for (const m of s.members)
-    if (mark[m.tk]) { [m.trdval_avg, m.trdval_days] = mark[m.tk]; n++; }
+    if (mark[m.tk] && top.slice(0, 3).includes(m.tk)) { [m.trdval_avg, m.trdval_days] = mark[m.tk]; n++; }
+    else if (mark[m.tk]) [m.trdval_avg, m.trdval_days] = mark[m.tk];
   t(n === 3, `합성 대상 3종목 주입 (${n})`);
   const dom = await boot('index.html', JSON.stringify(J));
   const w = dom.window, d = w.document;
