@@ -264,6 +264,8 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   background:var(--tile2);color:var(--t2);font-size:11px;font-weight:700;font-style:normal;cursor:pointer;
   margin-left:4px;vertical-align:1px;flex-shrink:0;transition:background .15s}
 .help-i:active{background:var(--hair)}
+.help-i{position:relative}.help-i::after{content:"";position:absolute;inset:-13px}
+.th .help-i::after{inset:-6px}
 .th .help-i{width:15px;height:15px;font-size:10px;margin-left:2px}
 
 /* ===== 탭 — 밑줄 탭, 넘치면 옆으로 민다 ===== */
@@ -281,7 +283,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   border-radius:12px;color:var(--t1);font-size:16px;outline:none;transition:border-color .15s,background .15s}
 .search{height:48px;padding:0 16px;margin:0 0 16px}
 .search:focus,.wl-add input:focus,.tc-field input:focus,.tc-journal textarea:focus{border-color:var(--blue);background:var(--card)}
-.search::placeholder,.wl-add input::placeholder,.tc-journal textarea::placeholder{color:var(--grey500)}
+.search::placeholder,.wl-add input::placeholder,.tc-journal textarea::placeholder{color:var(--t3)}
 
 /* ===== 시장 요약 ===== */
 .mkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 12px}
@@ -342,6 +344,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 
 /* ===== 선취매 레이더 ===== */
 .radar-funnel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+@media (max-width:640px){.radar-funnel{display:grid;grid-template-columns:1fr 1fr}}
 .rf{background:var(--tile);border:0;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--t3)}
 .rf b{color:var(--t1);font-size:17px;font-weight:700;display:block;margin-top:1px}
 .rf.on{background:var(--blue-weak);color:var(--blue-text)}
@@ -625,7 +628,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 /* ===== 바닥글 ===== */
 .foot{background:none;padding:12px 4px 0;font-size:13px;color:var(--t2);line-height:1.75}
 .foot b{color:var(--t1);font-weight:600}
-.foot h4{font-size:14px;font-weight:700;color:var(--t1);margin:16px 0 4px}
+.foot h2{font-size:14px;font-weight:700;color:var(--t1);margin:16px 0 4px}
 .foot h4:first-child{margin-top:0}
 
 /* ===== 폰 =====
@@ -753,13 +756,13 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 <div id="accelView" class="hide"><div class="lbl">가속 종목 · 최근 분기가 연간보다 좋아진 순</div><div class="hint">가속이 플러스면 최근 분기 흐름이 연간 평균보다 강해졌다는 뜻이에요. <b>이익이 막 붙는 구간</b>일 수 있어요. 다만 작년 이익이 0에 가까우면 비율이 크게 튀어서, ±150p를 넘는 값은 기저효과로 보고 회색으로 표시해요. 분기 스프레드가 플러스인지 함께 봐 주세요.</div><div id="accList" style="overflow-x:auto"></div></div>
 </section>
 <div class="foot">
-<h4>한국판 v1.3은 이렇게 만들어요</h4>
+<h2>한국판 v1.3은 이렇게 만들어요</h2>
 <code>build_tree_kr.py</code>가 데이터를 만들어요. ① <code>yf.screen()</code>으로 코스피·코스닥을 시가총액 순으로 훑어 종목·섹터·세부산업·PER을 받아요. ② 분기 손익은 <b>DART 전자공시(확정)</b>를 먼저 쓰고, 확정 전이면 네이버 금융의 <b>잠정실적</b>을, 둘 다 없으면 야후를 써요. 이걸로 <b>헤게모니 스프레드</b>(영업이익 YoY − 매출 YoY)와 분기 TTM을 계산해요. ③ 시세를 한 번에 받아 코스피 대비 상대강도(RS3M·RS6M)·갭위험·52주 고점比를 붙여요. GitHub Actions가 <b>평일 매일</b> 자동으로 갱신해요.
-<h4>미국판과 같은 기준으로 판단해요</h4>
+<h2>미국판과 같은 기준으로 판단해요</h2>
 헤게모니 스프레드는 나라와 상관없는 지표라 판단 기준을 그대로 써요. 원문 링크만 SEC 대신 <b>DART 전자공시·네이버 금융·FnGuide</b>로 바꾸고, AI 분석 질문도 한국 회계(K-IFRS 연결 영업이익)와 한국어 검색에 맞췄어요. 매수 수량 계산은 원화 기준이에요(환율 변환 없음).
-<h4>아직 비어 있는 것</h4>
+<h2>아직 비어 있는 것</h2>
 ① <b>외국인·기관 수급은 모으지 않아요.</b> pykrx가 KRX 계정을 요구하게 바뀌어서 자동 빌드에서 뺐어요. 관련 버튼과 배지는 값이 없으면 숨고, AI 분석 질문에는 "웹에서 직접 찾아보라"고 적어 둬요. ② <b>실적 발표일은 일부만 있어요.</b> 야후가 한국 종목 발표일을 잘 주지 않아서 약 3분의 1에만 D-day가 붙어요. 나머지는 DART·네이버에서 확인해 주세요. ③ 분기 TTM은 8분기가 다 있으면 정식 TTM YoY로, 4~7분기뿐이면 <b>직전 연간과 비교한 근사치</b>로 계산해요. 근사치는 카드에 "분기TTM은 근사치"로 표시해요(<code>q_approx</code>). 이상한 값이 아니라 정상 경로라서 <code>q_note</code>에는 적지 않아요.
-<h4>한계</h4>
+<h2>한계</h2>
 주가와 실적은 하루 한 번 찍는 스냅샷이에요(실시간 아님). 작년 이익이 0에 가까운 종목은 비율이 크게 튀어서 ±150p를 넘는 가속은 회색으로 표시하고, 매출 1억 원 미만은 계산에서 빼요. 이동평균·RSI 같은 차트 지표는 쓰지 않고 실적 비율만 써요.
 </div>
 </div>
