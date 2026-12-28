@@ -34,7 +34,7 @@ const PORT = srv.address().port;
 const CHROME = (() => {
   const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers';
   for (const d of (fs.existsSync(base) ? fs.readdirSync(base) : []))
-    for (const rel of ['chrome-linux/chrome', 'chrome-linux/headless_shell']) {
+    for (const rel of ['chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-linux/headless_shell']) {
       const f = path.join(base, d, rel);
       if (fs.existsSync(f)) return f;
     }

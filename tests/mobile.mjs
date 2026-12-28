@@ -48,7 +48,7 @@ const SIZES = [
 const CHROME = (() => {
   const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers';
   for (const d of (fs.existsSync(base) ? fs.readdirSync(base) : [])) {
-    for (const rel of ['chrome-linux/chrome', 'chrome-linux/headless_shell']) {
+    for (const rel of ['chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-linux/headless_shell']) {
       const f = path.join(base, d, rel);
       if (fs.existsSync(f)) return f;
     }
@@ -195,6 +195,23 @@ for (const page_file of ['index.html', 'us.html']) {
         t(mr.w >= mr.vw * 0.88,
           `${s.n} · ${nm} 팝업이 화면 폭을 충분히 쓴다 (${mr.w}/${mr.vw} = ${Math.round(mr.w / mr.vw * 100)}%)`);
         if (mr.out.length) console.log(`         팝업 안에서 넘친 것: ${mr.out.join(', ')}`);
+        // 닫기(×)가 늘 화면 안에 — 시트가 화면보다 길면 꼭대기가 잘려 × 가 안 보였다
+        // (아이폰 홈 화면 웹앱은 꼭대기가 상태바 밑이라 더 심하다). 시트 높이가 화면을
+        // 넘지 않고, 시트 안을 끝까지 내려도 × 가 화면 안에 남아야 한다.
+        const cl = await pg.evaluate(async (mid) => {
+          const vh = window.innerHeight;
+          const m = document.querySelector('#' + mid + ' .modal');
+          const x = document.querySelector('#' + mid + ' .modal-close');
+          const box = () => { const r = x.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+          const before = box(), mh = Math.round(m.getBoundingClientRect().height), mt = Math.round(m.getBoundingClientRect().top);
+          m.scrollTop = m.scrollHeight;
+          await new Promise(r => setTimeout(r, 60));
+          return { vh, mh, mt, before, after: box(), scrolled: m.scrollTop > 0 };
+        }, id);
+        t(cl.mt >= 0 && cl.mh <= cl.vh,
+          `${s.n} · ${nm} 시트가 화면 높이 안 (위 ${cl.mt} · 높이 ${cl.mh}/${cl.vh})`);
+        t(cl.before.top >= 0 && cl.before.bottom <= cl.vh && cl.after.top >= 0 && cl.after.bottom <= cl.vh,
+          `${s.n} · ${nm} 닫기(×)가 열 때도, 끝까지 내려도 화면 안 (${cl.before.top} → ${cl.after.top}${cl.scrolled ? ' · 시트 안 스크롤' : ''})`);
       }
       await pg.evaluate(() => { document.querySelectorAll('.modal-bg').forEach(e => e.classList.remove('show')); });
       await pg.waitForTimeout(150);
