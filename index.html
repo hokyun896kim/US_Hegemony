@@ -396,6 +396,24 @@ div.chg-gt::after{display:none!important}
 .rc-m.g b,.rc-m span.g b,.wl-m.g b{color:var(--green-text)}
 .wl-m.r b{color:var(--orange-text)}
 .t5-m.neg b{color:var(--dn)}
+/* 한국판은 한글 이름이 먼저, 종목코드는 뒤에 작게(미국판은 티커가 먼저다) */
+.rc-nm,.t5-nm,.wl-nm{order:-1;font-size:17px!important;font-weight:700;color:var(--t1)!important}
+.rc-tk,.t5-tk,.wl-tk{font-size:13px!important;font-weight:500!important;color:var(--t3)!important}
+.rc-r1 .rc-sec{flex-shrink:1000;min-width:3em}   /* 자리가 모자라면 산업 이름이 양보한다 */
+.t5-row1>span:nth-child(2),.wl-r1>span:nth-child(2){display:flex;align-items:baseline;gap:6px}
+.wl-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#alertPanel .al-tk{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:500;color:var(--t3)}
+#alertPanel .al-tk span{order:-1;margin:0;font-size:16px;font-weight:700;color:var(--t1)}
+.tr>.sym{display:flex;flex-direction:column}
+.tr>.sym:has(span){font-size:12px!important;font-weight:500!important;color:var(--t3)!important}
+.tr>.sym>span{order:-1;font-size:14px!important;font-weight:700!important;color:var(--t1)!important}
+#changePanel .chg-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+#changePanel .chg-row b{font-size:13px;font-weight:500;color:var(--t3)}
+#changePanel .chg-row .nm2{order:-1;font-size:15px;font-weight:700;color:var(--t1)}
+#changePanel .chg-row .rs{width:100%}
+#radarPanel .ld .ld-r{order:-2}#radarPanel .ld .ld-tk{font-weight:500;color:var(--t3)}
+#radarPanel .ld .ld-tk+span{order:-1;font-weight:700;color:var(--t1)}
+.bs-nm b{font-size:12px;font-weight:500;color:var(--t3)}.bs-nm span{font-size:13px!important;color:var(--t1)!important}
 .none-line{font-size:14px;line-height:1.6;color:var(--t2)}
 .none-line b{color:var(--t1);font-weight:600}
 /* 카드 핵심 숫자 셋 — 이름 위 · 숫자 아래 */
@@ -792,7 +810,7 @@ div.chg-gt::after{display:none!important}
 <button data-v="accel">가속 종목<i class="help-i" onclick="event.stopPropagation();tip(&quot;accel&quot;)">i</i></button>
 <button data-v="watch">관심 종목<i class="help-i" onclick="event.stopPropagation();tip(&quot;watch&quot;)">i</i></button>
 </div>
-<input class="search" id="q" placeholder="산업이나 종목 검색 (예: 반도체, 005930)">
+<input class="search" id="q" placeholder="산업이나 종목 검색 (예: 반도체, 삼성전자)">
 <div id="treeView"><div class="lbl">대섹터별 헤게모니 · 연간 기준</div>
 <div class="band-sum" id="bandSum"></div><div id="secList"></div></div>
 <div id="flatView" class="hide"><div class="lbl">세부산업 전체</div><div id="subList"></div></div>
@@ -1216,11 +1234,11 @@ function renderBandSum(){
 }
 // 한글 섹터명을 DOM id 로 안전하게 (encodeURIComponent 후 비영숫자 제거)
 function slugId(s){return 'g'+Array.from(String(s)).map(c=>c.charCodeAt(0).toString(36)).join('');}
-function renderFlat(){let arr=D.subs.filter(s=>!q||(s.desc+s.ko+s.sic+s.gics+s.members.map(m=>m.tk+m.nm).join('')).toLowerCase().includes(q.toLowerCase()));
+function renderFlat(){let arr=D.subs.filter(s=>!q||(s.desc+s.ko+s.sic+s.gics+s.members.map(m=>m.tk+m.nm+(m.en||'')).join('')).toLowerCase().includes(q.toLowerCase()));
  document.getElementById('subList').innerHTML=arr.map((s,i)=>subBar(s,i)).join('');animate();bindSub();}
 function renderSignal(){let picks=[];
  D.subs.forEach(s=>s.members.forEach(m=>{if(m.spread>0)picks.push({...m,sec:s.ko||s.desc});}));
- if(q)picks=picks.filter(m=>(m.tk+m.nm+m.sec).toLowerCase().includes(q.toLowerCase()));
+ if(q)picks=picks.filter(m=>(m.tk+m.nm+(m.en||'')+m.sec).toLowerCase().includes(q.toLowerCase()));
  const ord={'GO':0,'관망':1,'매복':2,'냉각':3,'과열주의':4,'':5};picks.forEach(m=>m._v=verdict(m)[1]);
  picks.sort((a,b)=>ord[a._v]-ord[b._v]||(b.rs3||-999)-(a.rs3||-999));
  document.getElementById('sigList').innerHTML='<div class="th" style="grid-template-columns:1.2fr 1fr 52px 56px 50px 50px 56px;min-width:580px">'+
@@ -1232,7 +1250,7 @@ function renderSignal(){let picks=[];
    <span class="verdict ${vc}">${vt}</span></div>`;}).join('');}
 function renderAccel(){let arr=[];
  D.subs.forEach(s=>s.members.forEach(m=>{if(m.accel!=null&&Math.abs(m.accel)<=150&&m.q_spread!=null)arr.push({...m,sec:s.ko||s.desc});}));
- if(q)arr=arr.filter(m=>(m.tk+m.nm+m.sec).toLowerCase().includes(q.toLowerCase()));
+ if(q)arr=arr.filter(m=>(m.tk+m.nm+(m.en||'')+m.sec).toLowerCase().includes(q.toLowerCase()));
  arr.sort((a,b)=>b.accel-a.accel);
  document.getElementById('accList').innerHTML='<div class="th" style="grid-template-columns:1.2fr 1fr 52px 56px 56px;min-width:520px">'+
   '<span>종목</span><span>세부산업</span><span class="g1">연간</span><span class="gq">분기TTM</span><span class="gq">가속</span></div>'+
@@ -1616,7 +1634,7 @@ function renderReview(){
    <table class="rv-t"><thead><tr><th>종목</th><th>점수</th>
     ${spans.map(n=>`<th>${n}개월</th>`).join('')}</tr></thead><tbody>
    ${r.picks.map(p=>`<tr>
-     <td class="rv-nm"><b>${p.tk}</b> <span>${p.nm||''}</span></td>
+     <td class="rv-nm"><b>${p.nm||p.tk}</b> <span>${p.nm?p.tk:''}</span></td>
      <td class="rv-pts">${p.pts==null?'—':p.pts}</td>
      ${spans.map(n=>cell(p,n)).join('')}
     </tr>`).join('')}
@@ -1680,7 +1698,7 @@ function openTrade(tk){
  const bb=bullBear(m);
  const code=(m.tk||'').split('.')[0];           // 6자리 종목코드(한국 사이트용)
  const qnm=encodeURIComponent(m.nm||'');
- document.getElementById('tcTitle').textContent=`${m.tk} · ${m.nm}`;
+ document.getElementById('tcTitle').textContent=`${m.nm} · ${m.tk}`;
  document.getElementById('tcBody').innerHTML=`
   <div class="tc-badges">
    <div class="tc-badge"><div class="bl">세부산업</div><div class="bv m" style="font-size:12px">${m.sec}</div></div>
@@ -2976,7 +2994,7 @@ function resolveTicker(raw){
  if(!s)return null;
  if(TKINDEX[s])return s;
  for(const suf of ['.KS','.KQ']){if(TKINDEX[s+suf])return s+suf;}
- const hit=Object.keys(TKINDEX).find(k=>TKINDEX[k].nm===raw.trim());
+ const hit=Object.keys(TKINDEX).find(k=>[TKINDEX[k].nm,TKINDEX[k].en].some(n=>n&&n.toUpperCase()===s));
  return hit||null;
 }
 async function addWatch(){

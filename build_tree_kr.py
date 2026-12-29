@@ -1269,6 +1269,8 @@ def build(limit, min_cap, sleep, log=print, budget=None, stall=0, prev=None,
              "sector": old.get("sector") or "Unknown",
              "industry": old.get("industry") or old.get("sector") or "Unknown",
              "f_as_of": old.get("f_as_of") or ""}
+        if old.get("en"):
+            m["en"] = old["en"]
         for k in CARRY:
             m[k] = old.get(k)
         members.append(m)
@@ -1366,6 +1368,13 @@ def build(limit, min_cap, sleep, log=print, budget=None, stall=0, prev=None,
         })
 
     log("[4/4] 조립")
+    # 야후는 영문 법인명만 준다. 화면에 보일 이름을 한글로 바꾼다(영문은 en).
+    # 표시용이라 네이버가 막혀도 빌드는 그대로 간다 — 아는 이름만 쓴다.
+    try:
+        ko = naver.names([m["tk"].split(".")[0] for m in members + flips], log=log)
+        log(f"  한글 종목명 {naver.put_names(members + flips, ko)}/{len(members + flips)}종목")
+    except Exception as e:
+        log(f"  [!] 한글 종목명 실패({type(e).__name__}: {e}) — 이번 이름 그대로 둡니다")
     total = len(members)
     # today 는 수집 시작 시각에 잡혔고 f_as_of 도 그 값이다. 같은 값을 넘겨
     # 한 회차가 하나의 날짜를 갖게 한다(몇 시간이 걸리든).

@@ -155,6 +155,16 @@ t(doc.getElementById('watchBody').textContent.includes(allTk[0]),
   `워치리스트: "${bare}" → ${allTk[0]} 로 해석`);
 await window.delWatch(allTk[0]);
 
+// 8-b) 한글 이름 — 한글로도 영문으로도 찾고, 제목은 이름이 먼저다
+{
+  const m = window.eval('TKINDEX')[allTk[0]];
+  m.nm = '가나중공업'; m.en = 'Gana Heavy Co.';
+  t(['가나중공업', 'gana heavy co.', bare].every(x => window.eval('resolveTicker')(x) === allTk[0]),
+    '한글 이름 · 영문 이름 · 종목코드로 모두 찾는다');
+  window.openTrade(allTk[0]);
+  t(doc.getElementById('tcTitle').textContent === `가나중공업 · ${allTk[0]}`, '트레이드 카드 제목은 한글 이름이 먼저');
+}
+
 // 9) 가이드 "다음부터 안 띄우기"가 실제로 저장되는지
 doc.getElementById('dontShow').checked = true;
 window.closeGuide();
