@@ -316,6 +316,17 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     t(/덜 오른 쪽이 더 나았던 건 아니에요/.test(P.textContent) && !/막 깨기 시작/.test(P.textContent)
       && !/이미 오른 종목이 올라오는 게 정상/.test(P.textContent),
       "백테스트대로 '덜 오른 쪽이 낫다' 고 말하지 않는다 — 예전의 '이미 오른 종목이 정상' 문장도 없다");
+    // 긴 안내는 '자세히 보기' 로 접지만, 근거의 한계(우위가 작다·검증 안 됨)는 접힌 쪽이 아니라
+    // 늘 보이는 쪽에 있어야 한다 — 좋은 말만 보이고 단서가 숨으면 접기가 과장이 된다.
+    const shown = el => { const c = el.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove()); return c.textContent; };
+    const notes = [...P.querySelectorAll('.radar-note')];
+    const wakeNote = notes.find(x => /예상 밖이었다/.test(x.textContent)), flipN = notes.find(x => /스프레드를 계산할 수 없어/.test(x.textContent));
+    t(!!wakeNote && !!wakeNote.querySelector('details.more') && shown(wakeNote).includes(WK.replace(/<[^>]+>/g, '')),
+      '① 안내 — 접어도 근거와 그 한계(IND_EVID.wake)는 펼치지 않고 보인다');
+    t(/우위는 작아요/.test(shown(P.querySelector('.radar-sub'))) && !!P.querySelector('.radar-sub details.more'),
+      "맨 위 안내 — 접어도 '우위는 작아요' 는 보인다");
+    t(!!flipN && /수익률 효과는 검증되지 않았어요/.test(shown(flipN)), "흑자전환 안내 — 접어도 '검증되지 않았어요' 는 보인다");
+    t(!!P.querySelector('details.radar-crit .radar-gate'), '분위 기준값은 "이번 회차 기준값 보기" 안에 있다');
   }
   const wk = L.wake[0].tk;
   E(`openTrade('${wk}')`);
