@@ -56,7 +56,7 @@ const SHARED = ['priceIn', 'cooling', 'realAccel', 'accelCheck', 'turnaround',
                 // 선취매 레이더(2026-09-23 재설계) — 문턱·판정이 갈라지면 두 시장이
                 // 같은 백테스트 정의를 쓴다는 말이 거짓이 된다
                 'earOf', 'leverAll', 'leverLists', 'flipOf', 'flipList',
-                'leverKind', 'leverWhy', 'leverCard', 'earRank', 'earRankTxt',
+                'leverKind', 'leverWhy', 'leverCard', 'wakeAge', 'wakeTimeNote', 'earRank', 'earRankTxt',
                 'flipDepth', 'flipNote',
                 // 산업 레이더(2026-09-24) — 산업 단위 백테스트 H2 와 같은 규칙
                 'indEar', 'indLever', 'ttmRev', 'indLeadCands', 'leadSort', 'indFocus', 'indLeadSnap', 'indCtx'];
