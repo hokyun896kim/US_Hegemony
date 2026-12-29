@@ -415,8 +415,9 @@ div.chg-gt::after{display:none!important}
 .rc-d{cursor:default}
 .rc-d>summary{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-10px;font-size:14px;color:var(--t2);cursor:pointer;list-style:none}
 .rc-d>summary::-webkit-details-marker{display:none}
-.rc-d>summary .k{flex-shrink:0;font-weight:700;color:var(--red-text)}
-.rc-d>summary .k.ok{color:var(--t3)}
+.rc-d>summary .k{flex-shrink:0;font-weight:700;color:var(--t3)}
+.rc-d>summary .k.stop,.rc-l.risk.stop .k{color:var(--red-text)}
+.rc-d>summary .k.watch,.rc-l.risk.watch .k{color:var(--orange-text)}
 .rc-d>summary .rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-d>summary .rn{flex-shrink:0;font-size:13px;font-weight:600;color:var(--t3)}
 .rc-d>summary::after{content:"";flex-shrink:0;width:6px;height:6px;margin:-3px 3px 0 0;border:solid var(--t3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -425,7 +426,11 @@ div.chg-gt::after{display:none!important}
 .rc-l{font-size:14px;line-height:1.6;display:flex;gap:8px;margin-top:4px;color:var(--t2)}
 .rc-l .k{flex-shrink:0;font-weight:700}
 .rc-l.why .k{color:var(--blue-text)}
-.rc-l.risk .k{color:var(--red-text)}
+.rc-l.risk .k{color:var(--t3)}
+.rc-l.good .k{color:var(--blue-text)}
+.rc-n{font-size:13px;line-height:1.6;color:var(--t3);margin-top:8px}
+.rc-l.risk{flex-direction:column;gap:2px;margin-top:10px}
+.rc-l .ct{display:block}.rc-l .ct+.ct{margin-top:8px}.rc-l .ca{display:block;color:var(--t1);font-weight:600}.rc-l .cn{color:var(--t3);font-size:13px}
 .rc-l.why,.rc-l.risk{color:var(--t2)}
 /* 점수 분해 */
 .rc-score{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}
@@ -618,6 +623,8 @@ div.chg-gt::after{display:none!important}
 /* bv 의 p/n/g/m 은 '판정'(보통/주의/좋음/없음)이다. 빨강·파랑은 가격 방향 전용이라
    여기에 쓰면 '갭위험 3.8%' 가 상승처럼 읽힌다 — 좋음은 초록, 주의는 주황. */
 .tc-badge .bv.p{color:var(--t1)}.tc-badge .bv.n{color:var(--orange-text)}.tc-badge .bv.g{color:var(--green-text)}.tc-badge .bv.m{color:var(--t3)}
+.tc-watch{border-radius:16px;padding:14px 16px;margin:0 0 8px;background:var(--tile)}
+.tc-watch h4{font-size:15px;font-weight:700;margin:0}.tw-ok{font-size:15px;font-weight:600;margin-top:6px}
 .tc-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
 .tc-case{border:0;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.6;background:var(--tile)}
 .tc-case h4{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:6px}
@@ -1669,9 +1676,10 @@ function openTrade(tk){
    <div class="tc-badge" style="min-width:160px"><div class="bl">선취매 레이더</div><div class="bv ${({wake:'g',doubt:'m',flip:'m'})[leverKind(m)]||'m'}" style="font-size:12px">${(LEVER_KIND[leverKind(m)]||{t:'해당 없음'}).t}</div></div>
   </div>
   ${qChart(m)}
+  <div class="tc-watch"><h4>무엇을 봐야 하나요?</h4>${(c=>c.stop.length+c.watch.length?'':'<div class="tw-ok">큰 걸림돌은 없어요.</div>')(cautions(m))}${cautionBody(m)}</div>
   <div class="tc-2col">
    <div class="tc-case bull"><h4>좋게 볼 점</h4><ul>${bb.bull.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-   <div class="tc-case bear"><h4>조심할 점</h4><ul>${bb.bear.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   <div class="tc-case bear"><h4>조심할 점 (참고 포함)</h4><ul>${bb.bear.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   </div>
   <div class="tc-calc">
    <h4>매수 규모 계산 (R-multiple · Kelly)</h4>
@@ -2252,7 +2260,8 @@ function radarWhy(m){
  if(val!=null&&val<15) w.push(`PER ${val.toFixed(0)}`);
  return w.join(' · ');
 }
-// 조심할 점. 항목마다 [급한 순서, 접힌 카드에 보일 한 줄, 전체 문장] 이다.
+// 조심할 점. 항목마다 [급한 순서, 접힌 카드에 보일 한 줄, 전체 문장, 이름표] 다.
+// 이름표로 무게(CAUTION_LV · CAUTION_EV)와 할 일을 찾는다.
 // raw 를 주면 배열 그대로(riskFold 가 쓴다), 아니면 전체 문장을 이어 돌려준다.
 // 순서는 '무엇을 먼저 보여 줄까' 일 뿐 판정·점수와 무관하다: 숫자를 못 믿는 것 →
 // 곧 일어날 일 → 논제를 흔드는 것 → 가격 → 참고.
@@ -2281,13 +2290,63 @@ function radarRisk(m,raw){
  if(raw) return r;
  return r.length ? r.map(x=>x[2]).join(' · ') : '뚜렷한 결격은 없어요. 그래도 1차 자료는 확인하세요';
 }
-// 접힌 카드의 한 줄 — 가장 급한 조심할 점 하나와 남은 개수. 누르면 body 가 펼쳐진다.
+// ── 조심할 점의 무게 (docs/backtest-caution.md) ──────────────────────
+// 전부 같은 무게로 늘어놓으면 '다 사지 말라' 로 읽힌다(실측 2026-12-29: ① 42종목 중 41종목에 붙어 있었다).
+//   stop  사기 전 확인 — 숫자 자체를 못 믿는다
+//   watch 지켜볼 것   — 과거 ① 에서 실제로 더 나빴거나(CAUTION_EV.hit), 날짜가 정해진 사건·근거와 반대인 신호
+//   ref   참고        — 과거에 더 나쁘지 않았거나 잴 자료가 없다
+// hit: [붙은 쪽 %, 없는 쪽 %, 사례가 적은가] — 6개월 뒤 지수보다 20%p 넘게 뒤처진 비율. 시장마다 다르다.
+// mixed: 비율은 높았지만 시점별로는 한결같지 않아 판정 규칙에 걸린 것 — 참고로 두되 숫자를 숨기지 않는다.
+const CAUTION_EV={base:14, hit:{fall:[19,14]}, mixed:{}};
+const CAUTION_LV={conflict:'stop',unknown:'stop',earn:'watch',due:'watch',est:'watch'};
+const CAUTION_NM={stop:'사기 전 확인',watch:'지켜볼 것',ref:'참고'};
+const CAUTION_ACT={
+ conflict:'최신 분기 영업이익이 정말 늘었는지 10-Q에서 먼저 확인하세요.',
+ unknown:'최근 실적이 들어간 숫자인지 10-Q에서 먼저 확인하세요.',
+ earn:'발표에서 이익이 매출보다 계속 빨리 느는지 보세요. 아니면 산 이유가 사라져요.',
+ due:'새 실적에서 이익이 매출보다 계속 빨리 느는지 보세요. 아니면 산 이유가 사라져요.',
+ est:'이익 추정치가 다음 달에도 내려가면 다시 판단하세요.',
+ deep:'6개월 상대강도가 더 나빠지면 다시 판단하세요.',
+ fall:'3개월 하락이 멈추는지 보세요. 더 깊어지면 다시 판단하세요.',
+ gap:'하루에 크게 움직이는 종목이에요. 손절가를 넣어 매수 규모부터 정하세요.'};
+function cautions(m){
+ const o={stop:[],watch:[],ref:[]};
+ radarRisk(m,true).sort((a,b)=>a[0]-b[0]).forEach(x=>{ if(x[3]!=='turnup') o[CAUTION_LV[x[3]]||(CAUTION_EV.hit[x[3]]?'watch':'ref')].push(x); });
+ return o;
+}
+function cautionEv(k){
+ const h=CAUTION_EV.hit[k];
+ if(k==='est') return ' 과거 추정치가 없어서 이 표시가 얼마나 중요한지는 재지 못했어요.';
+ return h?` 과거 ①에서 이 표시가 있으면 <b>${h[0]}%</b>가 6개월 뒤 ${BENCH_NM}보다 20%p 넘게 뒤처졌어요(없으면 ${h[1]}%${h[2]?' · 사례가 적어요':''}).`:'';
+}
+// 좋은 점 — 조심할 점만 보이면 한쪽으로 읽힌다. 그 종목만의 점을 적고, 없을 때만 목록에 든 이유를 적는다
+// (카드마다 같은 말이 되풀이되지 않게).
+function goodPts(m,kind){
+ const w=[], rc=revClass(m);
+ if(rc.k==='grow') w.push(`매출 +${rc.r}% 같이 성장`);
+ else if(rc.turning&&m.q_rev>=m.rev) w.push('매출이 돌아서는 중');
+ if(estTrend(m).k==='up') w.push('이익 추정치 상향');
+ if(m.rs3!=null&&m.rs3>5) w.push(`최근 3개월 ${BENCH_NM}보다 +${m.rs3}%`);
+ if(m.pe!=null&&m.pe>0&&m.pe<15) w.push(`PER ${m.pe.toFixed(0)}, 부담 적음`);
+ if(!w.length&&kind) w.push({wake:'시장도 실적에 반응',doubt:'이익 개선 상위 40%',flip:'흑자로 돌아섬'}[kind]);
+ return w;
+}
+// 조심할 점 전체 — 무게별로. 참고는 할 일이 없으므로 한 덩어리로 짧게.
+function cautionBody(m){
+ const c=cautions(m), row=(k,b)=>`<div class="rc-l risk ${k}"><span class="k">${CAUTION_NM[k]}</span><span>${b}</span></div>`;
+ const act=k=>c[k].length?row(k,c[k].map(x=>`<span class="ct">${x[2]}. <b class="ca">${CAUTION_ACT[x[3]]||''}</b>${cautionEv(x[3])}</span>`).join('')):'';
+ return act('stop')+act('watch')
+  +(c.ref.length?row('ref',`${c.ref.map(x=>x[2]).join(' · ')}<span class="ct cn">과거 ①에서 이 표시가 있다고 뚜렷하게 더 나빠지지는 않았거나, 확인할 자료가 없어요.${c.ref.filter(x=>CAUTION_EV.mixed[x[3]]).map(x=>` 다만 '${x[1]}'은 크게 뒤처진 비율이 ${CAUTION_EV.mixed[x[3]][0]}%로 높았어요(없으면 ${CAUTION_EV.mixed[x[3]][1]}%). 시기마다 달라 참고로 뒀어요.`).join('')}</span>`):'')
+  +`<div class="rc-n">조심할 점이 없어도 안전하다는 뜻은 아니에요. 과거 ① 종목의 <b>${CAUTION_EV.base}%</b>는 6개월 뒤 ${BENCH_NM}보다 20%p 넘게 뒤처졌어요.</div>`;
+}
+// 접힌 카드의 두 줄 — 좋은 점, 그리고 가장 무거운 조심할 점 하나와 남은 개수. 누르면 body 가 펼쳐진다.
 // 개수를 꼭 적는다: 하나만 보이면 '조심할 게 하나뿐' 으로 읽힌다.
 // 펼치기는 카드 누르기(트레이드 카드)와 다른 동작이라 전파를 막는다.
-function riskFold(m,body){
- const r=radarRisk(m,true).sort((a,b)=>a[0]-b[0]), n=r.length;
- return `<details class="rc-d" onclick="event.stopPropagation()"><summary><span class="k${n?'':' ok'}">조심</span><span class="rt">${n?r[0][1]:'뚜렷한 결격 없음'}</span><span class="rn">${n>1?`외 ${n-1}개`:'자세히'}</span></summary>
-  <div class="rc-b">${body}<div class="rc-l risk"><span class="k">조심</span><span>${radarRisk(m)}</span></div></div></details>`;
+function riskFold(m,body,kind){
+ const c=cautions(m), top=c.stop[0]||c.watch[0], lv=c.stop.length?'stop':c.watch.length?'watch':'ref';
+ const n=c.stop.length+c.watch.length+c.ref.length, g=goodPts(m,kind);
+ return `${g.length?`<div class="rc-l good"><span class="k">좋은 점</span><span>${g.slice(0,2).join(' · ')}</span></div>`:''}<details class="rc-d" onclick="event.stopPropagation()"><summary><span class="k ${lv}">${top?CAUTION_NM[lv]:'조심'}</span><span class="rt">${top?top[1]:'큰 걸림돌 없음'}</span><span class="rn">${top?(n>1?`외 ${n-1}개`:'자세히'):(n?`참고 ${n}개`:'자세히')}</span></summary>
+  <div class="rc-b">${body}${cautionBody(m)}</div></details>`;
 }
 function gotoIndustry(name){
  const btn=document.querySelector('.tabs button[data-v="flat"]');
@@ -2597,7 +2656,7 @@ function leverCard(m, kind){
    <span>RS6M <b class="${sg(m.rs6)}">${m.rs6==null?'—':pct(m.rs6)+'%'}</b></span>
    <span>PER <b>${peShow(m)}</b></span>
   </div>
-  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>${kind==='wake'&&wakeAge(m)?`<div class="rc-w">실적 반응이 끝나고 <b>${wakeAge(m)}</b></div>`:''}`)}
+  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>${kind==='wake'&&wakeAge(m)?`<div class="rc-w">실적 반응이 끝나고 <b>${wakeAge(m)}</b></div>`:''}`,kind)}
  </div>`;
 }
 function renderRadar(){
