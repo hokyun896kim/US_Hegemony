@@ -394,6 +394,40 @@ def earn_reaction(series, bench, q_end, rel, after=EAR_AFTER, max_lag=EAR_MAX_LA
     return round(v, 1), ds[i1], None
 
 
+# ── 발표일 고르기 (미국: SEC → 야후) ─────────────────────────────────
+# 발표일은 SEC 8-K 날짜가 1차 자료다. 그런데 SEC 가 막힌 회차에는 분기만 야후로
+# 새로 오고 발표일은 옛 분기에 멈춰, 실적 반응이 통째로 비었다(실측 2026-11-08 ~
+# 12-29: 판정 가능 0~9종목 → 미국 ①·② 가 두 달 가까이 빈 목록).
+#
+# 야후 실적 캘린더의 '이미 발표한 날'(Reported EPS 가 찬 행)로 메운다. 2026-12-29
+# CI 실측 — 직전 분기에 아래 규칙을 그대로 걸어 SEC 날짜와 맞춰 보면 257종목 중
+# 251종목이 같은 날, 255종목이 3일 안이었다.
+YH_MAX_LAG = 75      # 야후 날짜는 분기말+75일까지만. 실측 최대는 56일이고, 그 위의
+                     # 둘(HPE 115 · COST 116)은 다음 분기 발표를 잘못 집은 것이었다.
+
+
+def fits_quarter(q_end, rel, max_lag):
+    """rel 이 q_end 분기의 발표일일 수 있는가 — 분기말 뒤, max_lag 일 안."""
+    from datetime import date as _d
+    try:
+        lag = (_d.fromisoformat(str(rel)[:10]) - _d.fromisoformat(str(q_end)[:10])).days
+    except ValueError:
+        return False
+    return 0 < lag <= max_lag
+
+
+def release_date(q_end, sec, yahoo=()):
+    """(발표일 | None, 출처 'SEC' | '야후' | None).
+
+    SEC 날짜가 이 분기 것이면 그것을, 아니면 야후 날짜 중 분기말 뒤 첫 발표를 쓴다.
+    둘 다 이 분기 것이 아니면 (None, None) — 옛 분기 날짜를 끌어다 쓰지 않는다.
+    """
+    if fits_quarter(q_end, sec, EAR_MAX_LAG):
+        return str(sec)[:10], "SEC"
+    fit = sorted(str(d)[:10] for d in (yahoo or ()) if fits_quarter(q_end, d, YH_MAX_LAG))
+    return (fit[0], "야후") if fit else (None, None)
+
+
 # ── 다음 실적일 추정 (미국) ───────────────────────────────────────────
 # 마지막 실적 공시일(8-K)에 91일씩 더해 다음 실적일을 추정한다. D-day 는 '오늘'
 # 기준이라 회차마다 다시 세야 한다 — 예전엔 SEC 전체 빌드(build_data.py) 때만
@@ -655,6 +689,20 @@ def selftest() -> int:
           "시세가 없으면 None")
     check(earn_reaction(st_, bn, "2026-06-30T00:00:00", "2026-08-14 09:00")[0] == 15.0,
           "날짜에 시각이 붙어 와도 날짜만 본다")
+
+    print("\n── 발표일 고르기 ──")
+    yh = ["2027-01-28", "2026-11-03", "2026-07-29", "2026-04-29"]
+    for args, want, msg in [
+        (("2026-06-30", "2026-07-29", yh), ("2026-07-29", "SEC"), "SEC 날짜가 이 분기 것이면 SEC 를 쓴다"),
+        (("2026-09-30", "2026-07-29", yh), ("2026-11-03", "야후"), "SEC 가 옛 분기에 멈췄으면 야후의 그 분기 발표"),
+        (("2026-09-30", None, yh), ("2026-11-03", "야후"), "SEC 날짜가 없어도 야후로"),
+        (("2026-09-30", "2026-07-29", []), (None, None), "야후도 없으면 비운다 — 옛 날짜를 쓰지 않는다"),
+        (("2026-05-31", None, ["2026-09-24"]), (None, None), "분기말+75일을 넘으면 다음 분기 발표다(COST 116일 사례)"),
+        (("2026-09-30", None, ["2026-09-30"]), (None, None), "분기말 당일은 이 분기 발표가 아니다"),
+        ((None, "2026-07-29", yh), (None, None), "분기말을 모르면 고르지 않는다"),
+    ]:
+        got = release_date(*args)
+        check(got == want, f"{msg} ({got})")
 
     print("\n── 분기 원값 행 ──")
     qr = [(f"2026-{m:02d}-30", 100.0 + m) for m in (6, 3)] + \

@@ -44,6 +44,8 @@ FUND_KEYS = ("rev", "op", "spread", "q_rev", "q_op", "q_spread", "accel",
 # 4주로 잡은 이유: 야후가 한 회차 삐끗하는 건 흔하고(오늘 실측 18/401),
 # 진짜 죽은 종목은 절대 돌아오지 않으므로 한 달이면 충분히 갈린다.
 DROP_AFTER = 4
+# 화면이 ①·② 를 가르는 데 필요한 최소 종목 수(us.html LEVER.MIN 과 같은 값).
+EAR_MIN = 30
 
 
 def bad_symbol(tk: str) -> bool:
@@ -148,6 +150,20 @@ def yf_fund(tk, statements=None, hist=None):
     return out
 
 
+def yf_earn_dates(tk):
+    """야후 실적 캘린더에서 '이미 발표한 날' 목록 ['YYYY-MM-DD', ...].
+
+    Reported EPS 가 빈 행은 앞으로의 예정일(추정)이라 버린다 — 아직 안 나온 실적을
+    발표한 것으로 치면 실적 반응이 엉뚱한 구간에서 나온다.
+    """
+    import yfinance as yf
+    df = yf.Ticker(tk).get_earnings_dates(limit=8)
+    if df is None:
+        return []
+    eps = df["Reported EPS"]
+    return [str(i)[:10] for i, v in zip(df.index, eps) if v == v and v is not None]
+
+
 def get(url, tries=3):
     for i in range(tries):
         try:
@@ -209,12 +225,18 @@ def eps_of(m, s, fund_day):
     return prior[-1][3] / pe
 
 
-def main(fetch=None, path=None, statements=None, deadline=0, stall=90, fund=True):
+def main(fetch=None, path=None, statements=None, deadline=0, stall=90, fund=True,
+         earn_dates=None):
     """fetch/statements 를 넣으면 야후 대신 그걸 쓴다 — 오프라인 자가진단이 쓴다.
+
+    earn_dates 는 발표일 목록 함수. statements 를 넣은 자가진단에서는 따로 주지
+    않는 한 발표일도 야후에 묻지 않는다.
 
     deadline 은 실적층 수집에 쓸 벽시계 예산(분). 0이면 무제한.
     """
     fetch = fetch or yseries
+    if earn_dates is None:
+        earn_dates = yf_earn_dates if statements is None else (lambda tk: [])
     path = path or PATH
     if not os.path.exists(path):
         print(f"[!] {path} 가 없다 — 부분 갱신은 기존 데이터가 있어야 한다.",
@@ -336,21 +358,39 @@ def main(fetch=None, path=None, statements=None, deadline=0, stall=90, fund=True
     # ── 실적 반응 ─────────────────────────────────────────────────────
     # 분기말 종가 → 실적 보도자료일+2거래일, SPY 대비(buildlib.earn_reaction).
     # 실적층을 갱신한 뒤에 낸다 — 분기말이 새 분기로 바뀌었을 수 있다. 그런데
-    # 발표일(ir)은 SEC 에서만 오므로, SEC 가 막힌 회차에 분기만 새로 받은
-    # 종목은 발표일이 옛 분기 것이라 None 이 된다(before_q). 지어내지 않는다.
+    # SEC 가 막힌 회차에는 발표일(ir)이 옛 분기에 멈춘다. 그때는 야후 실적
+    # 캘린더에서 그 분기 발표일을 받는다(buildlib.release_date). 한 번 찾은 날짜는
+    # 과거 사실이라 ear_rel 에 남겨 두고, 분기가 바뀔 때까지 다시 묻지 않는다.
     spy_pairs = [(r[0], r[3]) for r in spy]
-    ear_why = {}
+    ear_why, rel_src, asked = {}, {}, 0
     for m in members:
-        s = series.get(m["tk"])
+        s, q = series.get(m["tk"]), m.get("q_end")
+        known = [m["ear_rel"]] if m.get("ear_src") == "야후" and m.get("ear_rel") else []
+        rel, rsrc = buildlib.release_date(q, (m.get("ir") or {}).get("date"), known)
+        if s and q and not rel and not budget.over(reserve=True):
+            asked += 1
+            try:
+                with buildlib._stall_guard(stall):
+                    got = earn_dates(m["tk"])
+            except (Exception, buildlib.Stall):  # noqa: BLE001 — 한 종목 때문에 회차를 잃지 않는다
+                got = []
+            rel, rsrc = buildlib.release_date(q, None, got)
+        m["ear_rel"], m["ear_src"] = rel, rsrc
+        rel_src[rsrc or "없음"] = rel_src.get(rsrc or "없음", 0) + 1
         if s:
             ear, to, why = buildlib.earn_reaction(
-                [(r[0], r[3]) for r in s], spy_pairs,
-                m.get("q_end"), (m.get("ir") or {}).get("date"))
+                [(r[0], r[3]) for r in s], spy_pairs, q, rel)
         else:
             ear, to, why = None, None, "price"
         m["ear"], m["ear_to"] = ear, to
         ear_why[why or "ok"] = ear_why.get(why or "ok", 0) + 1
+    print("   발표일 출처 " + " · ".join(f"{k} {v}" for k, v in sorted(rel_src.items()))
+          + f" (야후에 새로 물은 종목 {asked})")
     print("   실적 반응 " + " · ".join(f"{k} {v}" for k, v in sorted(ear_why.items())))
+    if len(members) >= 100 and ear_why.get("ok", 0) < EAR_MIN:
+        # 화면(LEVER.MIN)이 ①·② 를 아예 못 내는 상태다. 두 달을 모르고 지나간 적이
+        # 있어(2026-11-08 ~ 12-29) 실행 화면에 경고로 띄운다.
+        print(f"::warning::실적 반응이 {ear_why.get('ok', 0)}종목뿐 — 미국판 ①·② 목록이 비어 보입니다")
 
     # ── 죽은 종목 정리 ───────────────────────────────────────────────
     # 유니버스는 SEC 전체 빌드에서만 새로 짜이는데 그게 계속 막혀 있다.
@@ -389,7 +429,10 @@ def main(fetch=None, path=None, statements=None, deadline=0, stall=90, fund=True
     # 셌기 때문에, SEC 가 막힌 동안 빌드한 날 기준 값이 그대로 넘어왔다
     # (실측: 364종목 전부 실제보다 약 60일 늦음 → 실적 임박 알림이 안 떴다).
     for m in members:
-        m["next_earn"], m["d_until"] = buildlib.next_earn((m.get("ir") or {}).get("date"))
+        # 야후로 찾은 발표일이 더 새로우면 거기서 센다 — 옛 날짜에서 91일씩 여러 번
+        # 건너뛰면 오차가 쌓인다.
+        last = max(str((m.get("ir") or {}).get("date") or ""), str(m.get("ear_rel") or ""))
+        m["next_earn"], m["d_until"] = buildlib.next_earn(last or None)
     soon = sum(1 for m in members if m["d_until"] is not None and 0 <= m["d_until"] <= 7)
     print(f"   다음 실적일: 추정 {sum(1 for m in members if m['d_until'] is not None)}종목 · 7일 안 {soon}종목")
 
@@ -782,6 +825,37 @@ def selftest():
     t(M10["DDD"]["ear"] is None and M10["DDD"]["ear_to"] is None,
       "시세를 못 받으면 옛 반응을 남기지 않는다")
     os.unlink(tmp6)
+
+    print("\n── SEC 가 막힌 회차의 발표일 ──")
+    D11 = {"subs": [{"n": 3, "members": [
+        {"tk": "BBB", "spread": 1.0, "q_end": "2025-12-31", "ir": {"date": "2025-11-05"}},
+        {"tk": "AAA", "spread": 1.0, "q_end": "2025-12-31", "ir": {"date": "2026-02-10"}},
+        {"tk": "CCC", "spread": 1.0, "q_end": "2025-12-31", "ir": {"date": "2025-11-05"}}]}],
+        "updated": "2026-08-30", "fund_updated": "2026-08-08"}
+    fd, tmp7 = tempfile.mkstemp(suffix=".json"); os.close(fd)
+    json.dump(D11, open(tmp7, "w", encoding="utf-8"))
+    calls = []
+
+    def ed(tk):
+        calls.append(tk)
+        if tk == "CCC":
+            raise RuntimeError("야후 실패")
+        return ["2026-02-10", "2025-11-05"]
+
+    def run7():
+        main(fetch=lambda s: SERIES.get(s), path=tmp7, statements=_st, fund=False, earn_dates=ed)
+        return {m["tk"]: m for r in json.load(open(tmp7, encoding="utf-8"))["subs"]
+                for m in r["members"]}
+    M11 = run7()
+    t(M11["BBB"]["ear"] == want and M11["BBB"]["ear_src"] == "야후"
+      and M11["BBB"]["ear_rel"] == "2026-02-10",
+      f"SEC 날짜가 옛 분기면 야후 발표일로 낸다 — SEC 로 낸 값과 같다 ({M11['BBB']['ear']})")
+    t(M11["AAA"]["ear_src"] == "SEC" and "AAA" not in calls, "SEC 날짜가 맞으면 야후에 묻지 않는다")
+    t(M11["CCC"]["ear"] is None and M11["CCC"]["ear_src"] is None, "야후도 실패하면 비운다")
+    t(M11["BBB"]["next_earn"] == buildlib.next_earn("2026-02-10")[0], "다음 실적일도 새 발표일에서 센다")
+    calls.clear(); run7()
+    t(calls == ["CCC"], f"찾은 날짜는 다시 묻지 않는다 — 못 찾은 종목만 ({calls})")
+    os.unlink(tmp7)
 
     print("\n── 분기 원값(qs) ──")
     f = yf_fund("XXX", lambda tk: (A, Q))

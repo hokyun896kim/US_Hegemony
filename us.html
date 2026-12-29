@@ -548,6 +548,7 @@ div.chg-gt::after{display:none!important}
 /* 갭위험은 가격 방향이 아니라 판단 — 빨강/파랑이 아니라 주의(주황)/안정(초록) */
 .rs.gap-h{color:var(--orange-text);font-weight:600}.rs.gap-l{color:var(--green-text)}
 .ir-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 6px 12px 8px;border-bottom:1px solid var(--divider);min-width:560px}
+.tc-rel{font-size:11px;color:var(--mut);margin-top:2px}
 .ir-date{font-size:12px;color:var(--t3);margin-right:2px}
 .ir-btn{background:var(--tile2);color:var(--t1)}
 .ir-na{font-size:12px;color:var(--t3);padding:3px 0}
@@ -1665,7 +1666,7 @@ function openTrade(tk){
    <div class="tc-badge"><div class="bl">RS 6M</div><div class="bv ${sg(m.rs6)}">${m.rs6==null?'—':(m.rs6>0?'+':'')+m.rs6+'%'}</div></div>
    <div class="tc-badge"><div class="bl">갭위험</div><div class="bv ${m.gaplvl=='H'?'n':m.gaplvl=='L'?'g':'m'}">${m.gap!=null?m.gap+'%':'—'}</div></div>
    <div class="tc-badge"><div class="bl">PER / Fwd</div><div class="bv ${valColor(m.pe!=null?m.pe:m.fpe)}">${peShow(m)}${(m.pe!=null&&m.fpe!=null)?' / '+m.fpe.toFixed(1):''}</div></div>
-   <div class="tc-badge" title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익"><div class="bl">실적 반응</div><div class="bv ${sg(earOf(m))}">${earOf(m)==null?'—':(earOf(m)>0?'+':'')+earOf(m)+'%p'}</div>${earRankTxt(m)?`<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${earRankTxt(m)}</div>`:''}</div>
+   <div class="tc-badge" title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익"><div class="bl">실적 반응</div><div class="bv ${sg(earOf(m))}">${earOf(m)==null?'—':(earOf(m)>0?'+':'')+earOf(m)+'%p'}</div>${earRankTxt(m)?`<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${earRankTxt(m)}</div>`:''}${relTxt(m)?`<div class="tc-rel">${relTxt(m)}</div>`:''}</div>
    <div class="tc-badge" style="min-width:160px"><div class="bl">선취매 레이더</div><div class="bv ${({wake:'g',doubt:'m',flip:'m'})[leverKind(m)]||'m'}" style="font-size:12px">${(LEVER_KIND[leverKind(m)]||{t:'해당 없음'}).t}</div></div>
   </div>
   ${qChart(m)}
@@ -2440,6 +2441,8 @@ ${top.length?top.map(m=>`- ${m.tk} ${m.nm} | 분기 ${f(m.q_spread)} | 실적 �
 // SHIFT: 비교 종목 중앙값이 벤치마크에서 이만큼(%p) 떨어지면 '지수가 소수
 // 대형주에 끌려갔다' 는 안내를 띄운다. 목록 판정에는 쓰지 않는다(문구 전용).
 const LEVER={SP:0.6, MIN:30, CAP:8, SHIFT:5};
+// 실적 반응을 어느 발표일로 쟀나. SEC 가 막힌 회차엔 야후 실적 캘린더 날짜로 메운다(refresh_prices.py) — 출처를 밝힌다.
+function relTxt(m){ return (earOf(m)==null||!m.ear_rel) ? '' : `${+m.ear_rel.slice(5,7)}월 ${+m.ear_rel.slice(8,10)}일 발표${m.ear_src==='야후'?' (야후 기준)':''}`; }
 function earOf(m){ return (m.ear==null||!isFinite(m.ear)) ? null : m.ear; }
 function leverAll(){
  // 한 종목이 두 세부산업에 걸쳐 있으면 두 번 세면 안 된다 — 분위가 비틀린다
@@ -3032,7 +3035,7 @@ ${indCheckFor(m.secKo,m.secEn,true)}
 - S&P500(SPY) 대비 상대강도: 3개월 ${f(m.rs3)}% / 6개월 ${f(m.rs6)}%
 - 52주 고점 대비: ${f(m.from_high)}% (= 현재가÷52주최고가−1) · 갭위험(60일 최대): ${f(m.gap)}% (${f(m.gaplvl)})
   ※ 이 값이 깊다고 "싸다·여력이 있다" 로 읽지 마라. 백테스트에서 한국·미국 두 시장 모두 **깊게 눌린 쪽이 이후 6개월에 더 나빴다.** 2026-09-18 부터 이 축의 배점은 0 이다. 같은 이유로 **RS6M 배점도 15 → 5 로 낮췄다** — "시장이 아직 안 깨웠다" 는 것도 생각만큼 강한 근거가 아니었다(점수 만점 75).
-- 실적 반응: ${earOf(m)==null?'데이터없음(발표일 미확인 또는 발표 직후)':(earOf(m)>0?'+':'')+earOf(m)+'%p'} (분기말 ${m.q_end||'?'} 종가 → 실적 보도자료+2거래일 ${m.ear_to||'?'}, S&P500 대비${earRankTxt(m)?' · '+earRankTxt(m)+' — ①·② 는 이 순위로 가른다':''}) — 실적이 공개되는 동안 시장이 얼마나 반응했는가
+- 실적 반응: ${earOf(m)==null?'데이터없음(발표일 미확인 또는 발표 직후)':(earOf(m)>0?'+':'')+earOf(m)+'%p'} (분기말 ${m.q_end||'?'} 종가 → 실적 보도자료${m.ear_rel?` ${m.ear_rel}`:''}+2거래일 ${m.ear_to||'?'}${m.ear_src==='야후'?' · 발표일 출처 야후(SEC 차단)':''}, S&P500 대비${earRankTxt(m)?' · '+earRankTxt(m)+' — ①·② 는 이 순위로 가른다':''}) — 실적이 공개되는 동안 시장이 얼마나 반응했는가
 - 선취매 레이더 판정: ${(()=>{const k=leverKind(m);return k?LEVER_KIND[k].t+' — '+LEVER_KIND[k].d:'해당 없음';})()}
 - 산업 맥락: ${indCtx(m)}
 - 다음 실적 발표: ${earn}
