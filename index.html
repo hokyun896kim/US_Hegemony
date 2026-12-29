@@ -195,15 +195,15 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 /* ===== 안내 상자 (토스 '알아두세요') ===== */
 .coverage-note{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--notebg);color:var(--notetxt);
   font-size:14px;line-height:1.6;border:0}
-.coverage-note b{color:var(--notetxt)}
-.radar-gate,.top5-disc,.radar-empty,.alert-empty,.wl-empty{font-size:14px;line-height:1.6;color:var(--t2);
+.coverage-note b,.coverage-note .more>summary{color:var(--notetxt)}
+.radar-gate,.top5-disc,.radar-empty,.wl-empty{font-size:14px;line-height:1.6;color:var(--t2);
   background:var(--tile);border:0;border-radius:16px;padding:14px 16px;margin:0 0 12px}
 .radar-gate b,.top5-disc b,.radar-empty b{color:var(--t1);font-weight:600}
 .wl-empty{text-align:center;padding:28px 16px}
 .radar-note{font-size:14px;line-height:1.6;color:var(--t2);background:var(--tile);border:0;border-radius:16px;padding:14px 16px;margin:0 0 10px}
 .radar-note b{color:var(--t1)}
 /* 레이더 안내 — 핵심 문장만 먼저, 근거·세부는 '자세히 보기'로 접는다(지우지 않는다) */
-.radar-note .more p,.radar-sub .more p{margin:8px 0 0}
+.radar-note .more p,.radar-sub .more p,.top5-sub .more p,.coverage-note .more p{margin:8px 0 0}
 .radar-sub .more>summary{padding-top:4px}
 .radar-crit{margin:-6px 0 14px}.radar-crit>summary{padding:0 0 8px}.radar-crit .radar-gate{margin:0}
 
@@ -301,7 +301,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .search::placeholder,.wl-add input::placeholder,.tc-journal textarea::placeholder{color:var(--t3)}
 
 /* ===== 시장 요약 ===== */
-.mkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 12px}
+.mkt{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
 .mkt .m{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mkt .mlbl{font-size:13px;color:var(--t3);letter-spacing:0;text-transform:none}
 .mkt .mval{font-size:22px;font-weight:700;color:var(--t1);letter-spacing:-.02em}
@@ -344,8 +344,12 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .chg-chip{font-size:13px;border:0;border-radius:8px;padding:5px 10px;background:var(--tile);color:var(--t2);max-width:100%;overflow-wrap:anywhere}
 .chg-chip b{color:var(--t1)}
 .chg-chip span{color:var(--t3);font-size:12px}
-.chg-grp{margin:12px 0 0;border:0;border-radius:16px;background:var(--tile);padding:12px 14px}
-.chg-gt{font-size:14px;font-weight:700;margin:0 0 6px;color:var(--t1)}
+.chg-grp{margin:12px 0 0;border:0;border-radius:16px;background:var(--tile);padding:0 14px}
+.chg-grp[open]{padding-bottom:10px}
+.chg-gt{font-size:14px;font-weight:700;margin:0;color:var(--t1);cursor:pointer;list-style:none;display:flex;align-items:center;min-height:44px}
+.chg-gt::-webkit-details-marker{display:none}
+.chg-gt::after{content:"";width:6px;height:6px;margin:-3px 3px 0 auto;border:solid var(--t3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.chg-grp[open]>.chg-gt::after{transform:rotate(-135deg);margin-top:4px}
 .chg-grp.broken .chg-gt{color:var(--red-text)}
 .chg-grp.priced .chg-gt{color:var(--blue-text)}
 .chg-grp.data .chg-gt,.chg-grp.rank .chg-gt{color:var(--t2)}
@@ -380,7 +384,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .rc-r1,.t5-row1{display:flex;align-items:center;gap:8px;margin-bottom:8px;border:0;padding:0;flex-wrap:nowrap}
 .rc-tk,.t5-tk{font-size:17px;font-weight:700;color:var(--t1);white-space:nowrap}
 .rc-nm,.t5-nm{font-size:13px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.rc-sec,.t5-sec{margin-left:auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;background:var(--card);color:var(--t2)}
+.rc-sec,.t5-sec{display:block;white-space:nowrap;margin-left:auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;background:var(--card);color:var(--t2)}
 .rc-m,.t5-metrics,.ri-m,.wl-metrics{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .rc-m span,.t5-m,.ri-m span,.wl-m,.snap-pick{font-size:13px;color:var(--t2);background:var(--card);border:0;border-radius:8px;padding:4px 8px}
 .rc-m b,.t5-m b,.ri-m b,.wl-m b,.snap-pick b{color:var(--t1);font-weight:700}
@@ -392,6 +396,30 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .rc-m.g b,.rc-m span.g b,.wl-m.g b{color:var(--green-text)}
 .wl-m.r b{color:var(--orange-text)}
 .t5-m.neg b{color:var(--dn)}
+.none-line{font-size:14px;line-height:1.6;color:var(--t2)}
+.none-line b{color:var(--t1);font-weight:600}
+/* 카드 핵심 숫자 셋 — 이름 위 · 숫자 아래 */
+.rc-k{display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:4px 8px;margin:0 0 4px}   /* 칸 폭 고정 — 카드끼리 세로로 비교되게 */
+.rc-k.f{grid-template-columns:1.25fr 1.15fr .7fr}
+.t5-row1~.rc-k{grid-template-columns:.7fr 1.1fr 1.1fr}
+.rc-k>div{font-size:12px;line-height:1.4;color:var(--t3);min-width:0}
+.rc-k b{display:block;font-size:16px;line-height:1.4;font-weight:700;color:var(--t1);font-variant-numeric:tabular-nums}
+@media (max-width:360px){.rc-k,.rc-k.f{grid-template-columns:1.1fr 1.1fr .9fr;gap:4px 6px;align-items:end}.rc-k b{font-size:14px}.rc-k.f b{font-size:13px}}
+.rc-sec:not(:last-child){flex-shrink:1;min-width:0}   /* '주목 산업 안' 배지가 같이 붙으면 산업 이름이 양보한다 */
+@media (max-width:360px){.rc-k.f b{font-size:12px;letter-spacing:-.03em}}
+.rc-k sub{font-size:11px;vertical-align:baseline;color:var(--t3)}
+.rc-k b.sp{color:var(--up)}.rc-k b.sn{color:var(--dn)}
+/* 접힌 줄 — 가장 급한 조심할 점 하나 + 남은 개수 */
+.rc-d{cursor:default}
+.rc-d>summary{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-10px;font-size:14px;color:var(--t2);cursor:pointer;list-style:none}
+.rc-d>summary::-webkit-details-marker{display:none}
+.rc-d>summary .k{flex-shrink:0;font-weight:700;color:var(--red-text)}
+.rc-d>summary .k.ok{color:var(--t3)}
+.rc-d>summary .rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-d>summary .rn{flex-shrink:0;font-size:13px;font-weight:600;color:var(--t3)}
+.rc-d>summary::after{content:"";flex-shrink:0;width:6px;height:6px;margin:-3px 3px 0 0;border:solid var(--t3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.rc-d[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.rc-d[open]>summary{margin-bottom:4px}
 .rc-l{font-size:14px;line-height:1.6;display:flex;gap:8px;margin-top:4px;color:var(--t2)}
 .rc-l .k{flex-shrink:0;font-weight:700}
 .rc-l.why .k{color:var(--blue-text)}
@@ -666,7 +694,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   /* TOP5 머리줄 — 순위·종목명·배지가 한 줄이라 360px 에서 밀려났다. 줄바꿈 허용 */
   .t5-row1{flex-wrap:wrap;row-gap:6px}
   .t5-row1>span:nth-child(2){min-width:0;flex:1 1 auto}
-  .t5-sec{margin-left:0}
+  .t5-sec{margin-left:0;max-width:100%}
   .t5-rel{white-space:normal}
   /* 바텀시트 */
   /* 시트는 상태바·다이내믹 아일랜드 아래에서 멈추고, 길면 시트 안에서 스크롤한다.
@@ -725,8 +753,8 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 <div class="kicker"><span>도토리 · KR Edition</span><a class="mkt-switch" href="./us.html" data-ic="next" data-ic-at="end">미국 보기</a></div>
 <h1>한국 헤게모니 트리 <span class="ver">v1.3</span></h1>
 <hr class="hd-rule">
-<div class="hd-meta"><span id="hdDate">기준일 <b>—</b></span><span id="hdNext"></span><span id="hdCount">수록 <b>—</b></span><span>코스피·코스닥 · K-IFRS 연결 · 비교 지수 <b>코스피</b></span><span id="hdClock" class="hd-clock"></span><button id="hdTheme" class="hd-reload" onclick="cycleTheme()" title="화면 밝기 — 시스템 설정 / 밝게 / 어둡게"></button><button id="hdReload" class="hd-reload" onclick="refresh(true)" title="데이터 다시 받기" aria-label="데이터 다시 받기" data-ic="reload"></button></div>
-<div class="def"><b>이익이 매출보다 빨리 느는 회사를 찾아요.</b> 연간 실적 옆에 최근 4분기 실적을 나란히 두면, 이익이 막 붙기 시작한 곳이 보여요. 차트로 고르지 않고 공시된 실적으로만 봐요. 종목을 누르면 DART 공시·네이버 금융·FnGuide 원문으로 바로 갈 수 있어요.</div>
+<div class="hd-meta"><span id="hdDate">기준일 <b>—</b></span><span id="hdNext"></span><span id="hdClock" class="hd-clock"></span><button id="hdTheme" class="hd-reload" onclick="cycleTheme()" title="화면 밝기 — 시스템 설정 / 밝게 / 어둡게"></button><button id="hdReload" class="hd-reload" onclick="refresh(true)" title="데이터 다시 받기" aria-label="데이터 다시 받기" data-ic="reload"></button></div>
+<div class="def"><b>이익이 매출보다 빨리 느는 회사를 찾아요.</b> 차트가 아니라 공시된 실적으로만 골라요.</div>
 <details class="gi" id="giBox">
 <summary class="gi-sum">이 화면 보는 법 <span class="gi-hint">· 30초면 돼요</span></summary>
 <div class="gi-body">
@@ -743,6 +771,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 <div class="gi-row"><div class="n">3</div><div class="t"><div class="h">선취매 레이더부터 보세요</div><div class="d">이익이 매출보다 빨리 느는 회사에, <b>실적이 나오는 동안 주가가 어떻게 반응했는지</b>를 겹쳐 봐요. <b>① 깨어나는 레버리지</b>는 시장이 그 이익을 반긴 종목, <b>② 안 믿는 레버리지</b>는 시장이 반응하지 않은 종목이에요(왜 그런지 밝혀야 기회가 돼요). 예전 기준("주가가 아직 안 움직인 것")은 백테스트에서 우위가 없어서 <b>구 레이더</b>로 접어 두고 비교만 해요. 카드마다 <b>근거</b>와 <b>조심할 점</b>이 한 줄씩 붙어요.</div></div></div>
 <div class="gi-row"><div class="n">4</div><div class="t"><div class="h">이 순서로 보면 돼요</div><div class="d">레이더 → 트리에서 <b>대섹터 → 세부산업 → 종목</b>으로 좁히기 → 종목을 눌러 <b>트레이드 카드</b> 보기(좋게 볼 점·조심할 점, 매수 수량 계산, DART 공시·네이버 금융 바로가기) → 원문으로 확인하기</div></div></div>
 <div class="gi-fresh"><b>이 숫자는 언제 것인가요?</b><br>맨 위에 <b>기준일</b>(수집한 날)과 <b>다음 갱신</b> 시각이 있어요. <b>평일 매일 장 마감 뒤</b>(한국 시간 18시쯤)와 <b>일요일 새벽</b>에 자동으로 갱신돼요. 시각은 지금 쓰는 기기의 시간대 기준이에요.<br><b>하루 한 번 찍는 스냅샷이라 실시간은 아니에요.</b> 기준일 뒤에 나온 실적·공시는 아직 없어요. 그래서 <b>발표된 실적이 아직 반영되지 않은 종목은 선취매 후보에서 빼요.</b> 숫자는 지난 분기인데 주가는 이미 새 실적에 반응했다면, "아직 안 움직인 것"을 찾는 전제가 깨지니까요. 몇 개가 빠졌는지는 레이더의 단계별 숫자에 나와요.<br>갱신에 실패하면 직전 데이터가 그대로 남아요. 예정일이 지나도 그대로면 맨 위에 <b>그렇다고 표시</b>해요.</div>
+<div class="gi-fresh hd-scope"><span id="hdCount">수록 <b>—</b></span><br><span>코스피·코스닥 · K-IFRS 연결 · 비교 지수 <b>코스피</b></span></div>
 <div class="gi-warn">⚠️ <b>매수·매도 신호가 아니에요.</b> 목표가도 내지 않아요. 이동평균·RSI 같은 차트 지표는 쓰지 않고 공시된 실적 비율만 써요. <b>어디를 깊게 볼지 좁혀 주는 도구</b>예요. 최종 판단은 원문을 직접 읽고 해 주세요.</div>
 <button class="gi-more" onclick="openGuide()">사용설명서 자세히 보기</button>
 </div>
@@ -967,10 +996,9 @@ function initMarket(){
  const mk=D.market||{};
  const v=mk.vix;
  document.getElementById('mkt').innerHTML=`
- <div class="m" title="${mk.vol_moves&&mk.vol_moves.length?('최근 '+(mk.vol_days||30)+'거래일 코스피 일간 최대 등락: '+mk.vol_moves.map(x=>x+'%').join(', ')):'코스피 일간 등락의 표준편차를 연율화한 값(옵션 내재변동성 아님)'}"><span class="mlbl">코스피 30일 실현변동성</span><span class="mval"><span class="vix-dot ${v==null?'na':v<15?'ok':v<25?'mid':'hi'}"></span>${v==null?'—':v+'%'}</span><span class="mlbl" style="margin-top:2px">${mk.vix_state||'—'}${mk.vol_moves&&mk.vol_moves.length?' · 최대 '+mk.vol_moves[0]+'%':''}</span></div>
+ <div class="m" title="${mk.vol_moves&&mk.vol_moves.length?('최근 '+(mk.vol_days||30)+'거래일 코스피 일간 최대 등락: '+mk.vol_moves.map(x=>x+'%').join(', ')):'코스피 일간 등락의 표준편차를 연율화한 값(옵션 내재변동성 아님)'}"><span class="mlbl">실현변동성 30일</span><span class="mval"><span class="vix-dot ${v==null?'na':v<15?'ok':v<25?'mid':'hi'}"></span>${v==null?'—':v+'%'}</span><span class="mlbl" style="margin-top:2px">${mk.vix_state||'—'}${mk.vol_moves&&mk.vol_moves.length?' · 최대 '+mk.vol_moves[0]+'%':''}</span></div>
  <div class="m"><span class="mlbl">코스피 3개월</span><span class="mval sm ${mk.spy3>0?'pos':mk.spy3<0?'neg':''}">${mk.spy3==null?'—':(mk.spy3>0?'+':'')+mk.spy3+'%'}</span></div>
- <div class="m"><span class="mlbl">코스피 6개월</span><span class="mval sm ${mk.spy6>0?'pos':mk.spy6<0?'neg':''}">${mk.spy6==null?'—':(mk.spy6>0?'+':'')+mk.spy6+'%'}</span></div>
- <div class="m"><span class="mlbl">벤치마크</span><span class="mval sm">KOSPI</span></div>`;
+ <div class="m"><span class="mlbl">코스피 6개월</span><span class="mval sm ${mk.spy6>0?'pos':mk.spy6<0?'neg':''}">${mk.spy6==null?'—':(mk.spy6>0?'+':'')+mk.spy6+'%'}</span></div>`;
 }
 function fb(med,mx){const p=med>=0;return{p,w:Math.min(46,Math.abs(med)/mx*46)};}
 function rsC(v){return v==null?'na':v>=0?'pos':'neg'}function rsT(v){return v==null?'—':(v>0?'+':'')+v+'%'}
@@ -1373,34 +1401,34 @@ function renderChanges(){
             // TOP5 는 상위 5개만 남는 목록이라 '남이 올라서 밀린 것'이 흔하다.
             // 이걸 '논제가 깨짐'에 섞으면 멀쩡한 종목을 팔게 만든다.
             ['rank','⚪ 순위·문턱이 밀림','다른 종목이 올라와서 밀렸을 뿐, <b>이 종목이 나빠진 건 아니에요.</b>']];
+ const same=[];
  const block=(key,label)=>{
   // null 은 '지난 회차에 이 목록이 없었다' 는 뜻이다 — 이번 목록 전체를 새로 들어온
   // 것처럼 보이게 하면 거짓이다.
   if(CHANGES[key]===null) return `<div class="chg-sec">${label}</div><div class="chg-none">지난 회차에는 이 목록이 없어서 비교할 수 없어요. 다음 회차부터 쌓여요.</div>`;
   const o=CHANGES[key]||{in:[],out:[]};
-  if(!o.in.length && !o.out.length) return `<div class="chg-sec">${label}</div><div class="chg-none">변화 없음</div>`;
+  if(!o.in.length && !o.out.length){ same.push(label); return ''; }   // 변화 없는 목록은 맨 아래 한 줄로 모은다
   const ins=o.in.length
    ? `<div class="chg-in">${o.in.map(x=>`<span class="chg-chip">🆕 <b>${x.tk}</b> <span>${x.nm||''}${x.pts!=null?` · ${x.pts}점`:''}${x.ear!=null?` · 반응 ${x.ear>0?'+':''}${x.ear}%p`:''}</span></span>`).join('')}</div>`
    : `<div class="chg-none">새로 들어온 종목 없음</div>`;
   const outs=GRP.map(([k,t,note])=>{
    const rows=o.out.filter(x=>x.kind===k);
    if(!rows.length) return '';
-   return `<div class="chg-grp ${k}"><div class="chg-gt">${t} ${rows.length}</div>
+   // 지금 확인할 일(논제가 깨짐)만 펼쳐 두고, 종목이 나빠진 게 아닌 묶음은 접어 둔다
+   return `<details class="chg-grp ${k}"${k==='broken'?' open':''}><summary class="chg-gt">${t} ${rows.length}</summary>
     <div class="chg-none" style="padding:0 0 4px">${note}</div>
     ${rows.map(x=>`<div class="chg-row"><b>${x.tk}</b> <span class="nm2">${x.nm||''}</span>
       <span class="pt">${x.was!=null?x.was:'—'} → ${x.now!=null?x.now:'—'}${x.u||'점'}</span>
-      <span class="rs">${x.t}${x.pi?` (${x.pi})`:''}</span></div>`).join('')}</div>`;
+      <span class="rs">${x.t}${x.pi?` (${x.pi})`:''}</span></div>`).join('')}</details>`;
   }).join('');
   return `<div class="chg-sec">${label} · 들어옴 ${o.in.length} · 빠짐 ${o.out.length}</div>${ins}${outs}`;
  };
+ const body=block('wake','① 깨어나는 레버리지')+block('top5','TOP5')+block('radar','구 레이더(비교용)');
  el.innerHTML=`
  <div class="lbl">지난 회차와 달라진 점<i class="help-i" onclick="tip('changes')">i</i></div>
- <div class="hint"><b>${CHANGES.from} → ${CHANGES.to}</b>를 비교했어요.
-  빠진 이유는 <b>뜻이 서로 달라서</b> 나눠 놨어요.
-  '논제가 깨짐'은 지금 확인할 일이고, '순위·문턱이 밀림'과 '데이터 사정'은 종목이 나빠진 게 아니에요.</div>
- ${block('wake','① 깨어나는 레버리지')}
- ${block('top5','TOP5')}
- ${block('radar','구 레이더(비교용)')}`;
+ <div class="none-line"><b>${CHANGES.from} → ${CHANGES.to}</b>${body?' 비교':' 사이에 바뀐 종목이 없어요.'}</div>
+ ${body}
+ ${body&&same.length?`<div class="chg-none">변화 없음: ${same.join(' · ')}</div>`:''}`;
 }
 // ── 사각지대: 이 도구가 못 보는 것 ─────────────────────────────────
 //
@@ -2030,7 +2058,7 @@ function renderAlerts(){
  const items=computeAlerts(), st=alertStore();
  if(!items.length){
    panel.innerHTML=`<div class="alert-head">지금 꼭 볼 종목<i class="help-i" onclick="tip('alert')">i</i></div>
-    <div class="alert-empty">지금은 급한 게 없어요. 아래 레이더부터 편하게 보세요. <b>조용한 게 정상</b>이에요.</div>`;
+    <div class="none-line alert-empty">급한 게 없어요. <b>조용한 게 정상</b>이에요.</div>`;
    return;}
  const active=items.filter(i=>!st.ack[i.tk]), done=items.filter(i=>st.ack[i.tk]);
  const CAP=5, show=active.slice(0,CAP), moreN=Math.max(0,active.length-CAP);
@@ -2104,11 +2132,12 @@ function coverageNote(D){
  const host = document.getElementById('updTag'); if(!host || document.getElementById('coverageNote')) return;
  const b = document.createElement('div');
  b.id = 'coverageNote'; b.className = 'coverage-note';
- b.innerHTML = '⚠️ <b>이번에 실적을 새로 받은 종목은 '+p.fresh+'/'+p.total+'개예요.</b> '
-   + '나머지 ' + p.carried + '종목은 <b>지난 회차 실적</b>을 그대로 써요(' + (p.why||'이유 미확인') + '). '
+ b.innerHTML = '<b>실적을 새로 받은 종목은 '+p.fresh+'/'+p.total+'개예요.</b> '
+   + '나머지 ' + p.carried + '종목은 <b>지난 회차 실적</b>을 그대로 써요.'
+   + foldMore('이유: ' + (p.why||'이유 미확인') + '. '
    + '실적은 분기에 한 번 바뀌어서 대부분 괜찮지만, 그사이 발표된 실적은 아직 없어요. '
    + '종목마다 실적 기준일을 따로 적어 뒀어요. '
-   + '가격·상대강도·갭은 ' + p.total + '종목 모두 최신이에요.';
+   + '가격·상대강도·갭은 ' + p.total + '종목 모두 최신이에요.');
  host.parentNode.insertBefore(b, host.nextSibling);
 }
 function freshness(D){
@@ -2247,32 +2276,45 @@ function radarWhy(m){
  if(val!=null&&val<15) w.push(`PER ${val.toFixed(0)}`);
  return w.join(' · ');
 }
-function radarRisk(m){
+// 조심할 점. 항목마다 [급한 순서, 접힌 카드에 보일 한 줄, 전체 문장] 이다.
+// raw 를 주면 배열 그대로(riskFold 가 쓴다), 아니면 전체 문장을 이어 돌려준다.
+// 순서는 '무엇을 먼저 보여 줄까' 일 뿐 판정·점수와 무관하다: 숫자를 못 믿는 것 →
+// 곧 일어날 일 → 논제를 흔드는 것 → 가격 → 참고.
+function radarRisk(m,raw){
  const r=[], rc=revClass(m), et=estTrend(m), fl=falling(m);
  const val=(m.pe!=null&&m.pe>0)?m.pe:((m.fpe!=null&&m.fpe>0)?m.fpe:null);
- if(et.k==='down') r.push(`실적은 좋은데 <b>추정치는 하향</b>(1개월 ${m.est30}%) — 가치함정 점검`);
- if(earnSoon(m)) r.push(`<b>실적 D-${m.d_until}</b> — 발표 전에 들어가면 실적과 상관없이 크게 움직일 수 있어요`);
- if(m.rs6!=null&&m.rs6<-35) r.push('6개월 −35% 이하 깊은 약세 — <b>매복인지 가치함정인지</b> DART로 꼭 확인하세요');
- if(fl.g==='C') r.push(`3개월 ${m.rs3}% — <b>아직 떨어지고 있어요</b>`);
- if(val!=null&&val>40) r.push(`PER ${val.toFixed(0)} — 많이 눌렸는데도 비싸요`);
- if(rc.turning) r.push(`<b>${rc.turning}</b>`);
- if(rc.k==='shrink') r.push(`<b>${rc.t}</b> — 줄일 비용에는 한계가 있어요`);
- else if(rc.k==='slow') r.push(`매출 +${rc.r}% — 성장이 미미해서 헤게모니라기엔 약해요`);
- if(hugeSpread(m)) r.push('스프레드가 비정상적으로 커요. 산수 착시일 수 있어요');
- if(m.gaplvl==='H') r.push(`갭위험 ${m.gap}% — 실적 전후로 크게 움직여요`);
+ if(et.k==='down') r.push([2,`추정치 하향 ${m.est30}%`,`실적은 좋은데 <b>추정치는 하향</b>(1개월 ${m.est30}%) — 가치함정 점검`]);
+ if(earnSoon(m)) r.push([1,`실적 발표 D-${m.d_until}`,`<b>실적 D-${m.d_until}</b> — 발표 전에 들어가면 실적과 상관없이 크게 움직일 수 있어요`]);
+ if(m.rs6!=null&&m.rs6<-35) r.push([4,`6개월 ${m.rs6}% 깊은 약세`,'6개월 −35% 이하 깊은 약세 — <b>매복인지 가치함정인지</b> DART로 꼭 확인하세요']);
+ if(fl.g==='C') r.push([5,`3개월 ${m.rs3}%, 아직 하락 중`,`3개월 ${m.rs3}% — <b>아직 떨어지고 있어요</b>`]);
+ if(val!=null&&val>40) r.push([6,`PER ${val.toFixed(0)}, 비싸요`,`PER ${val.toFixed(0)} — 이익에 비해 비싸요`]);
+ if(rc.turning) r.push(m.q_rev<m.rev?[3,'매출이 꺾이는 중',`<b>${rc.turning}</b>`]:[9,'매출이 돌아서는 중',`<b>${rc.turning}</b>`]);
+ if(rc.k==='shrink') r.push([3,'매출이 줄어요(비용절감형)',`<b>${rc.t}</b> — 줄일 비용에는 한계가 있어요`]);
+ else if(rc.k==='slow') r.push([6,`매출 성장 약함(+${rc.r}%)`,`매출 +${rc.r}% — 성장이 미미해서 헤게모니라기엔 약해요`]);
+ if(hugeSpread(m)) r.push([7,'스프레드 과대, 착시 주의','스프레드가 비정상적으로 커요. 산수 착시일 수 있어요']);
+ if(m.gaplvl==='H') r.push([8,`갭위험 ${m.gap}%`,`갭위험 ${m.gap}% — 실적 전후로 크게 움직여요`]);
  const tc=ttmConflict(m);
- if(tc) r.push(`⛔ <b>${tc.t}</b> — 후보 진입 금지`);
+ if(tc) r.push([0,'후보 진입 금지(TTM 충돌)',`⛔ <b>${tc.t}</b> — 후보 진입 금지`]);
  const stl=staleness(m);
- if(stl.s==='due')     r.push(`⏳ ${stl.t} — 발표 뒤 숫자가 바뀔 수 있어요`);
- if(stl.s==='unknown') r.push('분기 시점 미확인 — 최근 실적이 반영됐는지 확인 필요');
+ if(stl.s==='due')     r.push([1,'실적 발표 임박',`⏳ ${stl.t} — 발표 뒤 숫자가 바뀔 수 있어요`]);
+ if(stl.s==='unknown') r.push([4,'분기 시점 미확인','분기 시점 미확인 — 최근 실적이 반영됐는지 확인 필요']);
  // 잠정으로 최신 분기를 메운 종목. 덕분에 남들보다 2~4주 먼저 보는 대신,
  // 확정 보고서에서 숫자가 바뀔 수 있다는 걸 결격 항목에 같이 적는다.
- if(isPrelim(m)) r.push(`${m.q_end} 분기는 <b>잠정실적</b>이에요. 확정 보고서에서 바뀔 수 있어요`);
+ if(isPrelim(m)) r.push([8,'잠정실적 기준',`${m.q_end} 분기는 <b>잠정실적</b>이에요. 확정 보고서에서 바뀔 수 있어요`]);
  // 이번 회차에 실적을 새로 못 받은 종목. 가격은 최신인데 실적층만 지난 회차라
  // 두 날짜가 한 카드에 섞인다 — 그 사실을 종목마다 적는다.
- if(m.f_as_of&&D.updated&&m.f_as_of!==D.updated) r.push(`실적은 <b>${m.f_as_of}</b> 기준이에요. 이번에 새로 받지 못했어요(가격은 최신)`);
- if(m.q_approx) r.push('분기TTM은 근사치');
- return r.length ? r.join(' · ') : '뚜렷한 결격은 없어요. 그래도 1차 자료는 확인하세요';
+ if(m.f_as_of&&D.updated&&m.f_as_of!==D.updated) r.push([5,`실적이 ${m.f_as_of} 기준`,`실적은 <b>${m.f_as_of}</b> 기준이에요. 이번에 새로 받지 못했어요(가격은 최신)`]);
+ if(m.q_approx) r.push([10,'분기TTM은 근사치','분기TTM은 근사치']);
+ if(raw) return r;
+ return r.length ? r.map(x=>x[2]).join(' · ') : '뚜렷한 결격은 없어요. 그래도 1차 자료는 확인하세요';
+}
+// 접힌 카드의 한 줄 — 가장 급한 조심할 점 하나와 남은 개수. 누르면 body 가 펼쳐진다.
+// 개수를 꼭 적는다: 하나만 보이면 '조심할 게 하나뿐' 으로 읽힌다.
+// 펼치기는 카드 누르기(트레이드 카드)와 다른 동작이라 전파를 막는다.
+function riskFold(m,body){
+ const r=radarRisk(m,true).sort((a,b)=>a[0]-b[0]), n=r.length;
+ return `<details class="rc-d" onclick="event.stopPropagation()"><summary><span class="k${n?'':' ok'}">조심</span><span class="rt">${n?r[0][1]:'뚜렷한 결격 없음'}</span><span class="rn">${n>1?`외 ${n-1}개`:'자세히'}</span></summary>
+  <div class="rc-b">${body}<div class="rc-l risk"><span class="k">조심</span><span>${radarRisk(m)}</span></div></div></details>`;
 }
 function gotoIndustry(ko){
  const btn=document.querySelector('.tabs button[data-v="flat"]');
@@ -2549,18 +2591,19 @@ function leverCard(m, kind){
  const pct=v=>v==null?'—':(v>0?'+':'')+v;
  return `<div class="rc ${kind==='wake'?'':'warn'}" onclick="openTrade('${m.tk}')">
   <div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span><span class="rc-sec">${m.sec}</span>${kind==='wake'&&FOCUS_TK.has(m.tk)?`<span class="rc-foc" title="${IND_EVID.f2}">주목 산업 안</span>`:''}</div>
-  <div class="rc-m">
-   ${f?`<span>영업이익률 <b class="sp">${f.prev}→${f.now}%</b></span>`
-      :`<span>분기 <b class="${sg(m.q_spread)}">${pct(m.q_spread)}p</b></span>`}
-   <span title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익 · ${earRankTxt(m)}">실적 반응 <b class="${sg(e)}">${e==null?'—':pct(e)+'%p'}</b>${(r=>r?`<sub>${r.up?'상위':'하위'} ${r.p}%</sub>`:'')(earRank(m))}</span>
+  <div class="rc-k${f?' f':''}">
+   ${f?`<div>영업이익률<b class="sp">${f.prev}→${f.now}%</b></div>`
+      :`<div>분기 스프레드<b class="${sg(m.q_spread)}">${pct(m.q_spread)}p</b></div>`}
+   <div title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익 · ${earRankTxt(m)}">실적 반응${(r=>r?` <sub>${r.up?'상위':'하위'} ${r.p}%</sub>`:'')(earRank(m))}<b class="${sg(e)}">${e==null?'—':pct(e)+'%p'}</b></div>
+   <div>${m.q_rev!=null?'분기':'연간'} 매출<b class="${sg(r.r)}">${r.r==null?'—':pct(r.r)+'%'}</b></div>
+  </div>
+  ${liqWarn(m)?`<div class="rc-l"><span class="k">유동성</span><span>${liqWarn(m)}</span></div>`:''}
+  ${riskFold(m,`<div class="rc-m">
    <span>연간 <b class="${sg(m.spread)}">${pct(m.spread)}p</b></span>
-   <span>매출${m.q_rev!=null?'<sub>분기</sub>':'<sub>연간</sub>'} <b class="${sg(r.r)}">${r.r==null?'—':pct(r.r)+'%'}</b></span>
    <span>RS6M <b class="${sg(m.rs6)}">${m.rs6==null?'—':pct(m.rs6)+'%'}</b></span>
    <span>PER <b>${peShow(m)}</b></span>
   </div>
-  ${liqWarn(m)?`<div class="rc-l"><span class="k">유동성</span><span>${liqWarn(m)}</span></div>`:''}
-  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>
-  <div class="rc-l risk"><span class="k">조심</span><span>${radarRisk(m)}</span></div>
+  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>`)}
  </div>`;
 }
 function renderRadar(){
@@ -2637,25 +2680,26 @@ function renderRadar(){
    <div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span>
     <span class="rc-tier t${tg.t}" title="타이밍 등급 — ${tg.d}">${tg.t}</span>
     <span class="rc-sec">${m.sec}</span></div>
-   <div class="rc-m">
+   <div class="rc-k">
+    <div>분기 스프레드<b class="${sg(m.q_spread)}">${m.q_spread>0?'+':''}${m.q_spread}p</b></div>
+    <div>가속<b class="${sg(m.accel)}">+${m.accel}p</b></div>
+    <div title="${m.q_rev!=null?'분기TTM 기준이에요. 판정도 이 값을 써요':'연간 기준(분기 자료 없음)'}">${m.q_rev!=null?'분기':'연간'} 매출<b class="${sg(revClass(m).r)}">${(()=>{const r=revClass(m);return r.r==null?'—':(r.r>0?'+':'')+r.r+'%';})()}</b></div>
+   </div>
+   ${liqWarn(m)?`<div class="rc-l"><span class="k">유동성</span><span>${liqWarn(m)}</span></div>`:''}
+   ${riskFold(m,`<div class="rc-m">
     <span>연간 <b class="${sg(m.spread)}">${m.spread>0?'+':''}${m.spread}p</b></span>
-    <span>분기 <b class="${sg(m.q_spread)}">${m.q_spread>0?'+':''}${m.q_spread}p</b></span>
-    <span>가속 <b class="${sg(m.accel)}">+${m.accel}p</b></span>
-    <span title="${m.q_rev!=null?'분기TTM 기준이에요. 판정도 이 값을 써요':'연간 기준(분기 자료 없음)'}">매출${m.q_rev!=null?'<sub>분기</sub>':'<sub>연간</sub>'} <b class="${sg(revClass(m).r)}">${(()=>{const r=revClass(m);return r.r==null?'—':(r.r>0?'+':'')+r.r+'%';})()}</b></span>
     <span>RS6M <b class="${sg(m.rs6)}">${m.rs6==null?'—':(m.rs6>0?'+':'')+m.rs6+'%'}</b></span>
     <span>고점比 <b class="${sg(m.from_high)}">${m.from_high==null?'—':m.from_high+'%'}</b></span>
     <span>PER <b>${peShow(m)}</b></span>
    </div>
-   ${liqWarn(m)?`<div class="rc-l"><span class="k">유동성</span><span>${liqWarn(m)}</span></div>`:''}
    <div class="rc-l why"><span class="k">근거</span><span>${radarWhy(m)}</span></div>
-   <div class="rc-l risk"><span class="k">조심</span><span>${radarRisk(m)}</span></div>
    ${sc?`<div class="rc-score" title="헤게모니 품질 50 · 가격 미반영 5 · 타이밍 10 · 밸류 10 (만점 75 — 52주 고점比는 백테스트에서 기여가 음수라 0으로, RS6M은 15가 너무 높아 5로 내렸어요)">
     <span class="sl">점수 ${sc.pts}</span>
     <span class="sb"><i style="width:${sc.parts.Q/50*100}%"></i>품질 ${sc.parts.Q}/50</span>
     <span class="sb"><i style="width:${sc.parts.U/5*100}%"></i>미반영 ${sc.parts.U}/5</span>
     <span class="sb"><i style="width:${sc.parts.T/10*100}%"></i>타이밍 ${sc.parts.T}/10</span>
     <span class="sb"><i style="width:${sc.parts.V/10*100}%"></i>밸류 ${sc.parts.V}/10</span>
-   </div>`:''}
+   </div>`:''}`)}
   </div>`;};
 
  // ── 새 목록 ──
@@ -2678,7 +2722,7 @@ function renderRadar(){
   </div>
   <details class="more radar-crit"><summary>이번 회차 기준값 보기</summary><div class="radar-gate">스프레드 = 분기TTM · 상위 40% 문턱 <b>${fx(L.tSp)}p</b> · 실적 반응 = 분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 · 상위⅓ <b>${fx(L.tHi)}%p↑</b> · 하위⅓ <b>${fx(L.tLo)}%p↓</b> · 비교 종목 중앙값 <b>${fx(L.med)}%p</b> · 실적 미반영·TTM 충돌 <b>${L.dropped}</b>개 제외 · 실적 반응 미확인 <b>${L.noEar}</b>개(발표일 없음·발표 직후)</div></details>
 
-  ${Math.abs(L.med)>=LEVER.SHIFT?`<div class="radar-note">이번 회차는 비교 종목의 절반이 ${BENCH_NM}보다 <b>${fx(L.med)}%p 이상</b> ${L.med>0?'앞섰어요':'뒤졌어요'}. 지수가 소수 대형주에 끌려 움직였다는 뜻이에요. 그래서 ①·②는 ${BENCH_NM} 대비 절대값이 아니라 <b>종목끼리의 순위</b>(상·하위⅓)로 나눠요. ②에 ${BENCH_NM} 대비 ${L.med>0?'+':'−'}가 찍혀 있어도 <b>"다른 종목들보다 덜 반응했다"</b>는 뜻이에요.</div>`:''}
+  ${Math.abs(L.med)>=LEVER.SHIFT?`<div class="radar-note">이번 회차는 비교 종목의 절반이 ${BENCH_NM}보다 <b>${fx(L.med)}%p 이상</b> ${L.med>0?'앞섰어요':'뒤졌어요'}. 그래서 ①·②는 절대값이 아니라 <b>종목끼리의 순위</b>(상·하위⅓)로 나눠요.${foldMore(`지수가 소수 대형주에 끌려 움직였다는 뜻이에요. ②에 ${BENCH_NM} 대비 ${L.med>0?'+':'−'}가 찍혀 있어도 <b>"다른 종목들보다 덜 반응했다"</b>는 뜻이에요.`)}</div>`:''}
   <div class="radar-sec">${LEVER_KIND.wake.t} — ${LEVER_KIND.wake.d}</div>
   <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake}${foldMore(`재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.`)}</div>
   ${L.wake.length ? L.wake.slice(0,LEVER.CAP).map(m=>leverCard(m,'wake')).join('')+more(L.wake,'wake')
@@ -2823,7 +2867,7 @@ function renderTop5(){
   </label>`:'';
  panel.innerHTML=`
   <div class="top5-head">매수 후보 TOP5<i class="help-i" onclick="tip('top5')">i</i></div>
-  <div class="top5-sub"><b>위 레이더와 다른 목록이에요. 보는 순서는 레이더가 먼저예요.</b> 레이더는 선취매 전제조건(가속·저반영)을 <b>모두 통과한</b> 목록이고, TOP5는 전제조건 없이 <b>모든 종목을 종합 점수로 줄 세운</b> 목록이라 이미 움직이기 시작한 종목도 올라와요. 줄마다 선취매 권역인지 적혀 있어요.<br>점수는 매출이 함께 크는지, 분기에도 이어지는지, 값이 합리적인지, 시장이 아직 덜 알아봤는지로 매기고, <b>흑자전환·기저효과·비용절감·고평가·피크아웃은 깎아요</b>.${dropped?` · 실적 미반영·TTM 충돌 <b>${dropped}종목 제외</b>`:''} 찾아보는 출발점일 뿐, 매수 신호가 아니에요.</div>
+  <div class="top5-sub"><b>위 레이더와 다른 목록이에요. 보는 순서는 레이더가 먼저예요.</b> 찾아보는 출발점일 뿐, 매수 신호가 아니에요.${dropped?` 실적 미반영·TTM 충돌 <b>${dropped}종목 제외</b>.`:''}${foldMore(`레이더는 선취매 전제조건(가속·저반영)을 <b>모두 통과한</b> 목록이고, TOP5는 전제조건 없이 <b>모든 종목을 종합 점수로 줄 세운</b> 목록이라 이미 움직이기 시작한 종목도 올라와요. 줄마다 선취매 권역인지 적혀 있어요.<br>점수는 매출이 함께 크는지, 분기에도 이어지는지, 값이 합리적인지, 시장이 아직 덜 알아봤는지로 매기고, <b>흑자전환·기저효과·비용절감·고평가·피크아웃은 깎아요</b>.`)}</div>
   ${supplyToggle}
   ${top.map((m,i)=>`
    <div class="top5-card" onclick="openTrade('${m.tk}')">
@@ -2834,18 +2878,19 @@ function renderTop5(){
      ${liqWarn(m)}
      <span class="t5-sec">${QLABEL[m._grade]||''} · ${m.sec}</span>
     </div>
-    <div class="t5-metrics">
-     <span class="t5-m">연간 <b>${m.spread>0?'+':''}${m.spread}p</b></span>
-     <span class="t5-m">매출YoY <b>${m.rev==null?'—':(m.rev>0?'+':'')+m.rev+'%'}</b></span>
-     <span class="t5-m">분기TTM <b>${m.q_spread==null?'—':(m.q_spread>0?'+':'')+m.q_spread+'p'}</b></span>
-     <span class="t5-m">가속 <b>${m.accel==null?'—':(m.accel>0?'+':'')+m.accel+'p'}</b></span>
-     <span class="t5-m ${m.rs6!=null&&m.rs6<0?'neg':''}">RS6M <b>${m.rs6==null?'—':(m.rs6>0?'+':'')+m.rs6+'%'}</b></span>
-     <span class="t5-m">PER <b>${peShow(m)}</b></span>
-     <span class="t5-m" style="margin-left:auto">점수 <span class="t5-score">${m._pts}</span>${(SUPPLY_ON&&m._bonus)?` <span style="font-size:9px;color:var(--mut)">(기본 ${m._base}${m._bonus>0?'+':''}${m._bonus} 수급)</span>`:''}</span>
+    <div class="rc-k">
+     <div>점수<b class="t5-score">${m._pts}</b>${(SUPPLY_ON&&m._bonus)?`<sub>기본 ${m._base}${m._bonus>0?'+':''}${m._bonus} 수급</sub>`:''}</div>
+     <div>연간 스프레드<b class="${sg(m.spread)}">${m.spread>0?'+':''}${m.spread}p</b></div>
+     <div>분기 스프레드<b class="${sg(m.q_spread)}">${m.q_spread==null?'—':(m.q_spread>0?'+':'')+m.q_spread+'p'}</b></div>
     </div>
     ${(SUPPLY_ON&&m._bwhy)?`<div class="t5-reasons" style="color:${m._bonus>=0?'var(--grn)':'var(--red)'}">수급: ${m._bwhy} (${m._bonus>0?'+':''}${m._bonus}) · 외국인 ${m.foreign_net!=null?(m.foreign_net>0?'+':'')+m.foreign_net+'억':'—'} / 기관 ${m.inst_net!=null?(m.inst_net>0?'+':'')+m.inst_net+'억':'—'}</div>`:''}
-    <div class="t5-reasons">${m._reasons.slice(0,3).join(' · ')}</div>
-    <div class="t5-cta">트레이드 카드 보기 →</div>
+    ${riskFold(m,`<div class="rc-m">
+     <span>매출YoY <b class="${sg(m.rev)}">${m.rev==null?'—':(m.rev>0?'+':'')+m.rev+'%'}</b></span>
+     <span>가속 <b class="${sg(m.accel)}">${m.accel==null?'—':(m.accel>0?'+':'')+m.accel+'p'}</b></span>
+     <span>RS6M <b class="${sg(m.rs6)}">${m.rs6==null?'—':(m.rs6>0?'+':'')+m.rs6+'%'}</b></span>
+     <span>PER <b>${peShow(m)}</b></span>
+    </div>
+    <div class="rc-l why"><span class="k">근거</span><span>${m._reasons.slice(0,3).join(' · ')}</span></div>`)}
    </div>`).join('')}
   <div class="snap-bar">
    <button class="snap-btn" onclick="saveSnapshot()">오늘 TOP5 저장하기</button>
