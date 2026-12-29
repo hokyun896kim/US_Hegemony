@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="코스피·코스닥의 이익 레버리지로 주도 산업과 종목을 찾는 도구">
-<meta name="theme-color" content="#F2F4F6">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
 <!-- 홈 화면에 추가하면 사파리 UI 없이 앱처럼 뜬다 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,6 +132,13 @@ a{color:var(--blue-text)}
 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 input,textarea,select{font-family:inherit}
 .hide{display:none!important}
+/* 아이콘 — 직접 그린 선 아이콘 한 벌(24 격자 · 선 1.75 · 글자색). 이모지·유니코드 기호를 아이콘 자리에 쓰지 않는다 */
+.ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 브라우저가 그리는 부분(선택·커서·키보드 초점)도 팔레트로 */
+::selection{background:var(--blue-weak2);color:var(--t1)}
+input,textarea{caret-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* 숫자는 등폭 — 세로로 읽혀야 한다 */
 .val,.mval,.tr,.th,.t5-metrics,.rc-m,.ri-m,.tc-badge,.tc-out,.sp,.qsp,.acc,.rs,.cnt,.sec-med,.sub-med,.mrow b,.med,
 .rv-t,.bs-t,.chg-row b,.chg-chip b,.t5-score,.rf b,.bs-big,.tc-rt .rv,.tc-field input{font-variant-numeric:tabular-nums}
@@ -141,6 +149,7 @@ input,textarea,select{font-family:inherit}
 .mkt-switch{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:10px;
   background:var(--card);color:var(--t1);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .1s}
 .mkt-switch:active{transform:scale(.97)}
+.mkt-switch .ic{width:15px;height:15px;margin-right:-4px;color:var(--t3)}
 h1{font-size:26px;font-weight:700;line-height:1.3;letter-spacing:-.02em;color:var(--t1);margin:4px 0 6px;
   background:none;-webkit-text-fill-color:currentColor}
 h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:var(--t2);background:var(--card);
@@ -158,7 +167,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   font-size:15px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .1s,background .15s}
 .hd-reload:active{transform:scale(.94)}
 .hd-reload.spin{animation:hdspin .6s linear}
-.hd-reload#hdTheme{width:auto;padding:0 10px;font-size:13px;font-weight:600}
+.hd-reload{position:relative}.hd-reload::after{content:"";position:absolute;inset:-6px}
 @keyframes hdspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .def{font-size:15px;line-height:1.65;color:var(--t2);margin:0 0 16px;border:0;padding:0}
 .def b{color:var(--t1);font-weight:600}
@@ -193,6 +202,10 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .wl-empty{text-align:center;padding:28px 16px}
 .radar-note{font-size:14px;line-height:1.6;color:var(--t2);background:var(--tile);border:0;border-radius:16px;padding:14px 16px;margin:0 0 10px}
 .radar-note b{color:var(--t1)}
+/* 레이더 안내 — 핵심 문장만 먼저, 근거·세부는 '자세히 보기'로 접는다(지우지 않는다) */
+.radar-note .more p,.radar-sub .more p{margin:8px 0 0}
+.radar-sub .more>summary{padding-top:4px}
+.radar-crit{margin:-6px 0 14px}.radar-crit>summary{padding:0 0 8px}.radar-crit .radar-gate{margin:0}
 
 /* ===== 이 화면 보는 법 (펼침) ===== */
 .gi{padding:0;overflow:hidden}
@@ -258,7 +271,9 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .snap-del{color:var(--red-text);background:var(--red-weak)}
 .top5-toggle{margin-top:6px}
 .wl-del{position:absolute;top:12px;right:12px;width:28px;height:28px;border:0;border-radius:8px;background:var(--tile2);
-  color:var(--t3);cursor:pointer;font-size:16px;line-height:1}
+  color:var(--t3);cursor:pointer;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.wl-del .ic{width:15px;height:15px}.wl-del::after{content:"";position:absolute;inset:-8px}
+.ri-copy .ic,.ir-btn .ic{width:14px;height:14px}
 /* ⓘ 도움말 */
 .help-i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
   background:var(--tile2);color:var(--t2);font-size:11px;font-weight:700;font-style:normal;cursor:pointer;
@@ -542,7 +557,8 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .modal-head h2{font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.02em;margin:4px 0 0;color:var(--t1);
   background:none;-webkit-text-fill-color:currentColor}
 .modal-close{position:absolute;top:18px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:var(--tile2);
-  color:var(--t2);font-size:20px;line-height:1;cursor:pointer;transition:transform .1s}
+  color:var(--t2);font-size:20px;line-height:1;cursor:pointer;transition:transform .1s;display:inline-flex;align-items:center;justify-content:center}
+.modal-close::after{content:"";position:absolute;inset:-4px}
 .modal-close:active{transform:scale(.92)}
 .modal-body{padding:12px 24px 24px;font-size:16px;line-height:1.7;color:var(--t2)}
 .modal-body h3{font-size:18px;font-weight:700;color:var(--t1);margin:28px 0 10px;display:flex;align-items:center;gap:8px}
@@ -611,10 +627,10 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .tc-news-link{display:flex;align-items:center;gap:10px;background:var(--card);border:0;border-radius:12px;padding:12px 14px;
   text-decoration:none;transition:transform .1s}
 .tc-news-link:active{transform:scale(.98)}
-.tc-news-link .ni{font-size:20px;flex-shrink:0}
 .tc-news-link .nt{font-size:15px;font-weight:600;color:var(--t1);line-height:1.3}
-.tc-news-link .nd{font-size:12px;color:var(--t3);margin-top:2px}
-.tc-news-link .narr{margin-left:auto;color:var(--t3);font-size:14px}
+.tc-news-link .nd{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.tc-news-link .narr{margin-left:auto;color:var(--t3);font-size:14px;display:inline-flex}
+.tc-news-link .narr .ic{width:16px;height:16px}
 /* 분기 추이 그래프 — 막대(영업이익)와 선(매출). 범례도 모양으로 가른다 */
 .tc-qchart{display:block;width:100%;margin:0 0 16px;box-sizing:border-box}
 .qc-svg{width:100%;height:36px;display:block;margin:8px 0 6px}
@@ -629,7 +645,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .foot{background:none;padding:12px 4px 0;font-size:13px;color:var(--t2);line-height:1.75}
 .foot b{color:var(--t1);font-weight:600}
 .foot h2{font-size:14px;font-weight:700;color:var(--t1);margin:16px 0 4px}
-.foot h4:first-child{margin-top:0}
+.foot h2:first-child{margin-top:0}
 
 /* ===== 폰 =====
    실측(tests/mobile.mjs, 320~430px)으로 잡은 것들을 그대로 옮겼다.
@@ -706,10 +722,10 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   .gi,.mkt,.alert,.chg,.radar,.top5,.rv,.bs,.views{break-inside:avoid;border:1px solid #DDD}
 }
 </style></head><body><div class="wrap">
-<div class="kicker"><span>도토리 · KR Edition</span><a class="mkt-switch" href="./us.html">🇺🇸 미국 보기</a></div>
+<div class="kicker"><span>도토리 · KR Edition</span><a class="mkt-switch" href="./us.html" data-ic="next" data-ic-at="end">미국 보기</a></div>
 <h1>한국 헤게모니 트리 <span class="ver">v1.3</span></h1>
 <hr class="hd-rule">
-<div class="hd-meta"><span id="hdDate">기준일 <b>—</b></span><span id="hdNext"></span><span id="hdCount">수록 <b>—</b></span><span>코스피·코스닥 · K-IFRS 연결 · 비교 지수 <b>코스피</b></span><span id="hdClock" class="hd-clock"></span><button id="hdTheme" class="hd-reload" onclick="cycleTheme()" title="화면 밝기 — 시스템 설정 / 밝게 / 어둡게">◐</button><button id="hdReload" class="hd-reload" onclick="refresh(true)" title="데이터 다시 받기">↻</button></div>
+<div class="hd-meta"><span id="hdDate">기준일 <b>—</b></span><span id="hdNext"></span><span id="hdCount">수록 <b>—</b></span><span>코스피·코스닥 · K-IFRS 연결 · 비교 지수 <b>코스피</b></span><span id="hdClock" class="hd-clock"></span><button id="hdTheme" class="hd-reload" onclick="cycleTheme()" title="화면 밝기 — 시스템 설정 / 밝게 / 어둡게"></button><button id="hdReload" class="hd-reload" onclick="refresh(true)" title="데이터 다시 받기" aria-label="데이터 다시 받기" data-ic="reload"></button></div>
 <div class="def"><b>이익이 매출보다 빨리 느는 회사를 찾아요.</b> 연간 실적 옆에 최근 4분기 실적을 나란히 두면, 이익이 막 붙기 시작한 곳이 보여요. 차트로 고르지 않고 공시된 실적으로만 봐요. 종목을 누르면 DART 공시·네이버 금융·FnGuide 원문으로 바로 갈 수 있어요.</div>
 <details class="gi" id="giBox">
 <summary class="gi-sum">이 화면 보는 법 <span class="gi-hint">· 30초면 돼요</span></summary>
@@ -773,7 +789,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
   <div class="modal-head">
    <div class="mk">사용설명서</div>
    <h2>이렇게 써 보세요</h2>
-   <button class="modal-close" onclick="closeGuide()" aria-label="닫기">×</button>
+   <button class="modal-close" onclick="closeGuide()" aria-label="닫기" data-ic="close"></button>
   </div>
   <div class="modal-body">
    <p>한국 주식에서 <b>지금 이익이 붙고 있는 산업과 그 안의 대표 종목</b>을 실적만으로 찾는 도구예요. 차트로 고르지 않아요. 공시된 실적 숫자로 "지금 어느 산업에 이익 레버리지가 붙고 있는지"를 보여 드려요.</p>
@@ -787,7 +803,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
    <h3>이 순서로 따라 해 보세요</h3>
    <div class="step"><div class="num">1</div><div class="txt"><b>산업 트리</b>에서 대섹터 순위를 보고, <b>강함</b> 배지가 붙은 대섹터를 펼쳐요.<br>
     강도는 <b>강함 +20p 이상 · 양호 +5~20p · 미미 0~+5p · 마진압박 음수</b>로 나눠요. 트리 맨 위에 <b>이번 회차에 강함이 몇 개인지</b>도 적혀 있어요. <b>0개인 회차도 있어요.</b> 그럴 땐 대섹터로 좁히지 말고 세부산업·종목으로 바로 내려가세요.</div></div>
-   <div class="step"><div class="num">2</div><div class="txt">그 안에서 <b>같은 배지</b>로 세부산업을 골라요. 대섹터와 기준이 같아서 그대로 읽으면 돼요. 펼치면 종목 목록과 <b>📋 산업 스냅샷 복사</b> 버튼이 나와요.</div></div>
+   <div class="step"><div class="num">2</div><div class="txt">그 안에서 <b>같은 배지</b>로 세부산업을 골라요. 대섹터와 기준이 같아서 그대로 읽으면 돼요. 펼치면 종목 목록과 <b>산업 스냅샷 복사</b> 버튼이 나와요.</div></div>
    <div class="step"><div class="num">3</div><div class="txt">종목 줄 아래 <b>국면 배지</b>를 봐요. 화면이 대신 판정해 드려요.<br>
     <b>가속</b>(분기가 연간보다 강함) · <b>둔화</b>(둘 다 양수지만 분기가 약함) · <b>피크아웃</b>(연간은 좋은데 분기가 음수로 꺾임) · <b>회복</b>(연간은 음수인데 분기가 양수로 돌아섬) · <b>부진</b>(둘 다 음수) · <b>유지</b>(방향이 뚜렷하지 않음) · <b>기저효과</b>(비율만 튐 — 믿지 마세요) · <b>분기 미확인</b>.<br>
     실제로 '가속도 피크아웃도 아닌' 종목이 절반이 넘어서, 전부 이름을 붙였어요.</div></div>
@@ -827,7 +843,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 <!-- ===== 도움말 ===== -->
 <div class="modal-bg" id="tipModal">
  <div class="modal" style="max-width:460px">
-  <div class="modal-head"><div class="mk" id="tipKicker">설명</div><h2 id="tipTitle"></h2><button class="modal-close" onclick="closeTip()" aria-label="닫기">×</button></div>
+  <div class="modal-head"><div class="mk" id="tipKicker">설명</div><h2 id="tipTitle"></h2><button class="modal-close" onclick="closeTip()" aria-label="닫기" data-ic="close"></button></div>
   <div class="modal-body" id="tipBody"></div>
  </div>
 </div>
@@ -835,7 +851,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 <!-- ===== 트레이드 카드 ===== -->
 <div class="modal-bg" id="tradeModal">
  <div class="modal" style="max-width:620px">
-  <div class="modal-head"><div class="mk">트레이드 카드</div><h2 id="tcTitle"></h2><button class="modal-close" onclick="closeTrade()" aria-label="닫기">×</button></div>
+  <div class="modal-head"><div class="mk">트레이드 카드</div><h2 id="tcTitle"></h2><button class="modal-close" onclick="closeTrade()" aria-label="닫기" data-ic="close"></button></div>
   <div class="modal-body" id="tcBody"></div>
  </div>
 </div>
@@ -844,12 +860,33 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 // 화면 밝기: 시스템 설정 → 밝게 → 어둡게 순환.
 // 기본은 '시스템 설정'(data-theme 없음)이라 @media prefers-color-scheme 가 먹는다.
 // 손으로 고르면 data-theme 가 그걸 이긴다.
+// 선 아이콘 한 벌 — 이모지·유니코드 기호 대신 쓴다. 굵기·색은 CSS(.ic)가 정한다.
+const IC_PATH={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+ moon:'<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/>',
+ auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+ reload:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ out:'<path d="M8 16l8-8M9.5 8H16v6.5"/>',
+ next:'<path d="M9 6l6 6-6 6"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC_PATH[n]}</svg>`;
+// 본문에 박힌 버튼(data-ic)에 아이콘을 꽂는다
+document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML(e.dataset.icAt==='end'?'beforeend':'afterbegin',ic(e.dataset.ic)));
+// 안내 상자 — 핵심 문장만 먼저 보이고 나머지는 '자세히 보기'로 접는다(지우지 않는다)
+const foldMore=(rest,label='자세히 보기')=>`<details class="more"><summary>${label}</summary><p>${rest.trim()}</p></details>`;
 function applyTheme(t){
  const r=document.documentElement;
  if(t==='light'||t==='dark') r.setAttribute('data-theme',t); else r.removeAttribute('data-theme');
  const b=document.getElementById('hdTheme');
- if(b){b.textContent = t==='light'?'☀':t==='dark'?'☾':'◐';
-       b.title='화면 테마: '+(t==='light'?'밝게':t==='dark'?'어둡게':'기기 설정 따라가기')+' · 누르면 바뀌어요';}
+ const nm=t==='light'?'밝게':t==='dark'?'어둡게':'기기 설정 따라가기';
+ if(b){b.innerHTML=ic(t==='light'?'sun':t==='dark'?'moon':'auto')+`<span class="sr">화면 테마: ${nm}</span>`;
+       b.title='화면 테마: '+nm+' · 누르면 바뀌어요';}
+ // 주소창 색도 고른 테마를 따라간다 — 손으로 고르면 기기 설정과 어긋날 수 있다
+ document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>
+   m.setAttribute('content', t==='dark'?'#101013' : t==='light'?'#F2F4F6' : (i?'#101013':'#F2F4F6')));
 }
 function cycleTheme(){
  let t=null; try{t=localStorage.getItem('theme');}catch(e){}
@@ -1103,10 +1140,10 @@ function verdict(m){if(m.spread<=0)return['',''];
  const weak=(m.rs6!=null&&m.rs6<-15);const hot=(m.rs6!=null&&m.rs6>80)&&m.gaplvl=='H';
  if(hot)return['v-wait','과열주의'];if(strong)return['v-go','GO'];if(weak)return['v-cold','매복'];return['v-wait','관망'];}
 function irBtns(m){
- const trade=`<span class="tc-open" onclick="openTrade('${m.tk}')">⚡ 트레이드 카드</span>`;
+ const trade=`<span class="tc-open" onclick="openTrade('${m.tk}')">트레이드 카드</span>`;
  if(!m.ir||!m.ir.docs||!m.ir.docs.length)return'<span class="ir-na">공시 원문은 트레이드 카드에서 →</span>'+trade;
  return `<span class="ir-date">${m.ir.date} 공시</span>`+m.ir.docs.map(d=>
-   `<a class="ir-btn" href="${d.url}" target="_blank" rel="noopener">${d.label} ↗</a>`).join('')+trade;
+   `<a class="ir-btn" href="${d.url}" target="_blank" rel="noopener">${d.label}${ic('out')}</a>`).join('')+trade;
 }
 function memberRows(mem){
  return '<div class="th"><span>종목</span><span class="g1">연간<i class=help-i onclick="tip(\'col_annual\')">i</i></span><span class="gq">분기TTM<i class=help-i onclick="tip(\'col_ttm\')">i</i></span><span class="gq">가속<i class=help-i onclick="tip(\'col_accel\')">i</i></span><span class="g2">RS3M<i class=help-i onclick="tip(\'col_rs\')">i</i></span><span class="g2">RS6M</span><span>갭<i class=help-i onclick="tip(\'col_gap\')">i</i></span></div>'+
@@ -1652,8 +1689,8 @@ function openTrade(tk){
   <div class="tc-journal">
    <textarea id="tcNote" placeholder="이 종목을 왜 보나요? 사려는 이유와, 무엇을 확인하면 살지 적어 두세요. 나중에 돌아볼 때 써요."></textarea>
    <div class="tc-jbtns">
-    <button class="tc-save" onclick="saveJournal('${tk}')">💾 기록하기</button>
-    <button class="tc-viewlog" onclick="toggleLog('${tk}')">📋 일지 보기</button>
+    <button class="tc-save" onclick="saveJournal('${tk}')">기록하기</button>
+    <button class="tc-viewlog" onclick="toggleLog('${tk}')">일지 보기</button>
    </div>
    <div id="tcLog" style="margin-top:10px"></div>
   </div>
@@ -1661,19 +1698,19 @@ function openTrade(tk){
    <h4>뉴스 · 리서치 바로가기</h4>
    <div class="nsub">누르면 ${m.nm}(${code})의 해당 페이지로 이동해요. <b style="color:var(--grn)">1차</b>는 회사·공시 원본, <b style="color:var(--gold2)">2차</b>는 뉴스·분석이에요. 1차(DART)부터 확인하세요.</div>
    <div class="tc-news-grid">
-    <a class="tc-news-link" href="https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpNm=${qnm}" target="_blank" rel="noopener"><span class="ni">📄</span><span><span class="nt">DART 전자공시<span class="tag-1st">1차</span></span><span class="nd">사업·분기·감사보고서 원문</span></span><span class="narr">↗</span></a>
-    <a class="tc-news-link" href="https://finance.naver.com/item/main.naver?code=${code}" target="_blank" rel="noopener"><span class="ni">🏢</span><span><span class="nt">네이버 금융(종목)<span class="tag-1st">1차</span></span><span class="nd">시세·재무·투자자별 매매동향</span></span><span class="narr">↗</span></a>
-    <a class="tc-news-link" href="https://finance.naver.com/item/frgn.naver?code=${code}" target="_blank" rel="noopener"><span class="ni">🌏</span><span><span class="nt">외국인·기관 매매동향<span class="tag-1st">1차</span></span><span class="nd">이 빌드에 없는 수급을 여기서</span></span><span class="narr">↗</span></a>
-    <a class="tc-news-link" href="http://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${code}" target="_blank" rel="noopener"><span class="ni">📊</span><span><span class="nt">FnGuide 컴퍼니가이드<span class="tag-2nd">2차</span></span><span class="nd">재무·밸류 상세</span></span><span class="narr">↗</span></a>
-    <a class="tc-news-link" href="https://search.naver.com/search.naver?query=${qnm}%20실적%20전망" target="_blank" rel="noopener"><span class="ni">🔍</span><span><span class="nt">네이버 뉴스 검색<span class="tag-2nd">2차</span></span><span class="nd">실적·전망 기사</span></span><span class="narr">↗</span></a>
-    <a class="tc-news-link" href="http://consensus.hankyung.com/" target="_blank" rel="noopener"><span class="ni">🎙️</span><span><span class="nt">한경 컨센서스<span class="tag-2nd">2차</span></span><span class="nd">증권사 리포트·목표가</span></span><span class="narr">↗</span></a>
+    <a class="tc-news-link" href="https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpNm=${qnm}" target="_blank" rel="noopener"><span><span class="nt">DART 전자공시<span class="tag-1st">1차</span></span><span class="nd">사업·분기·감사보고서 원문</span></span><span class="narr">${ic('out')}</span></a>
+    <a class="tc-news-link" href="https://finance.naver.com/item/main.naver?code=${code}" target="_blank" rel="noopener"><span><span class="nt">네이버 금융(종목)<span class="tag-1st">1차</span></span><span class="nd">시세·재무·투자자별 매매동향</span></span><span class="narr">${ic('out')}</span></a>
+    <a class="tc-news-link" href="https://finance.naver.com/item/frgn.naver?code=${code}" target="_blank" rel="noopener"><span><span class="nt">외국인·기관 매매동향<span class="tag-1st">1차</span></span><span class="nd">이 빌드에 없는 수급을 여기서</span></span><span class="narr">${ic('out')}</span></a>
+    <a class="tc-news-link" href="http://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${code}" target="_blank" rel="noopener"><span><span class="nt">FnGuide 컴퍼니가이드<span class="tag-2nd">2차</span></span><span class="nd">재무·밸류 상세</span></span><span class="narr">${ic('out')}</span></a>
+    <a class="tc-news-link" href="https://search.naver.com/search.naver?query=${qnm}%20실적%20전망" target="_blank" rel="noopener"><span><span class="nt">네이버 뉴스 검색<span class="tag-2nd">2차</span></span><span class="nd">실적·전망 기사</span></span><span class="narr">${ic('out')}</span></a>
+    <a class="tc-news-link" href="http://consensus.hankyung.com/" target="_blank" rel="noopener"><span><span class="nt">한경 컨센서스<span class="tag-2nd">2차</span></span><span class="nd">증권사 리포트·목표가</span></span><span class="narr">${ic('out')}</span></a>
    </div>
   </div>
   <div class="tc-ai">
    <h4>AI 분석 질문</h4>
    <div class="nsub"><b>① 처음 한 번, 지침 넣기</b> — 아래 두 번째 버튼으로 복사해서 맞춤 GPT나 Claude 프로젝트의 Instructions에 저장하세요. <b>② 종목 질문</b> — 첫 번째 버튼으로 복사해서 그 방에 붙여 넣으세요. 검증·분석 절차는 지침에 들어 있고, 이 질문에는 <b>데이터와 1차 자료 링크만</b> 담겨요(지침 없이 붙여도 끝에 있는 최소 규칙이 동작해요). <b>현재 지침 버전 ${GUIDE_VER}</b> — GPT 답변 맨 끝의 날짜가 이것과 다르면 옛 지침이 들어 있는 거예요. 두 번째 버튼으로 다시 복사해 주세요.</div>
-   <button class="tc-ai-copy" onclick="copyPrompt('${m.tk}',this)">📋 분석 질문 복사하기</button>
-   <button class="tc-ai-copy alt" onclick="copyGptGuide(this)">🧭 GPT 지침 복사하기 — 처음 한 번만</button>
+   <button class="tc-ai-copy" onclick="copyPrompt('${m.tk}',this)">분석 질문 복사하기</button>
+   <button class="tc-ai-copy alt" onclick="copyGptGuide(this)">GPT 지침 복사하기 — 처음 한 번만</button>
    <div id="promptPreview" class="prompt-preview"></div>
   </div>
   <div class="tc-disc">⚠️ 이 카드는 매수·매도 신호가 아니에요. 내 규칙(R-multiple·Kelly)을 계산하고, 좋게 볼 점과 조심할 점을 함께 정리해 주는 <b>판단 보조 도구</b>예요. 손절가는 직접 판단해서 넣어 주세요. 최종 결정과 책임은 투자하는 본인에게 있어요. 데이터는 하루 한 번 찍는 스냅샷이에요.</div>
@@ -2460,14 +2497,15 @@ function flipDepth(){
  return [...leverAll(), ...(D.flips||[])].reduce((n,m)=>Math.max(n,(m.qs||[]).length),0);
 }
 function flipNote(){
- const why='작년 이익이 적자라서 <b>스프레드를 계산할 수 없어</b> 위 목록에는 절대 나오지 않는 종목이에요. 조선 4사가 흑자전환 뒤 12개월씩 화면에서 사라졌던 이유가 이거예요. <b>수익률 효과는 검증되지 않았어요.</b> 과거 데이터에는 오늘 살아 있는 종목만 있어서, 적자 기업일수록 생존 편향이 커요.';
+ const why='작년 이익이 적자라서 <b>스프레드를 계산할 수 없어</b> 위 목록에는 절대 나오지 않는 종목이에요. 조선 4사가 흑자전환 뒤 12개월씩 화면에서 사라졌던 이유가 이거예요. <b>수익률 효과는 검증되지 않았어요.</b>';
+ const bias='과거 데이터에는 오늘 살아 있는 종목만 있어서, 적자 기업일수록 생존 편향이 커요.';
  const n=flipDepth();
- if(n<8) return why+` <b>이 데이터로는 판정할 수 없어요.</b> 최근 4분기와 그 전 4분기(8분기)를 비교해야 하는데, 종목당 분기가 최대 ${n}개예요(분기 출처가 야후뿐이면 5개까지만 와요). 이 칸이 비어 있어도 흑자전환 종목이 없다는 뜻은 아니에요. 트레이드 카드의 분기 추이를 직접 보세요.`;
+ if(n<8) return why+foldMore(bias+` <b>이 데이터로는 판정할 수 없어요.</b> 최근 4분기와 그 전 4분기(8분기)를 비교해야 하는데, 종목당 분기가 최대 ${n}개예요(분기 출처가 야후뿐이면 5개까지만 와요). 이 칸이 비어 있어도 흑자전환 종목이 없다는 뜻은 아니에요. 트레이드 카드의 분기 추이를 직접 보세요.`);
  // 빌더가 트리 밖(전년 연간 적자) 종목을 따로 실었는가. 안 실었으면 연간이
  // 흑자인 트리 종목만 보이므로 일부다.
- return why+(Array.isArray(D.flips)
+ return why+foldMore(bias+(Array.isArray(D.flips)
    ? ' 트리에 들어가지 못하는 종목까지 빌더가 따로 실어서 <b>여기서만</b> 보여 줘요. TOP5·점수에는 들어가지 않아요.'
-   : ' 연간 실적이 흑자인 트리 종목만 판정해서 <b>일부만 보여요</b>. 작년 연간 적자 종목은 이 데이터에 없어요.');
+   : ' 연간 실적이 흑자인 트리 종목만 판정해서 <b>일부만 보여요</b>. 작년 연간 적자 종목은 이 데이터에 없어요.'));
 }
 function flipList(){
  // 트리 종목 + 트리 밖 흑자전환 종목(D.flips). 전년 영업이익이 0 이하면 YoY 가
@@ -2638,16 +2676,16 @@ function renderRadar(){
    <div class="rf on">→ ① 깨어남<b>${L.wake.length}</b></div>
    <div class="rf">② 안 믿음<b>${L.doubt.length}</b></div>
   </div>
-  <div class="radar-gate">스프레드 = 분기TTM · 상위 40% 문턱 <b>${fx(L.tSp)}p</b> · 실적 반응 = 분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 · 상위⅓ <b>${fx(L.tHi)}%p↑</b> · 하위⅓ <b>${fx(L.tLo)}%p↓</b> · 비교 종목 중앙값 <b>${fx(L.med)}%p</b> · 실적 미반영·TTM 충돌 <b>${L.dropped}</b>개 제외 · 실적 반응 미확인 <b>${L.noEar}</b>개(발표일 없음·발표 직후)</div>
+  <details class="more radar-crit"><summary>이번 회차 기준값 보기</summary><div class="radar-gate">스프레드 = 분기TTM · 상위 40% 문턱 <b>${fx(L.tSp)}p</b> · 실적 반응 = 분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 · 상위⅓ <b>${fx(L.tHi)}%p↑</b> · 하위⅓ <b>${fx(L.tLo)}%p↓</b> · 비교 종목 중앙값 <b>${fx(L.med)}%p</b> · 실적 미반영·TTM 충돌 <b>${L.dropped}</b>개 제외 · 실적 반응 미확인 <b>${L.noEar}</b>개(발표일 없음·발표 직후)</div></details>
 
   ${Math.abs(L.med)>=LEVER.SHIFT?`<div class="radar-note">이번 회차는 비교 종목의 절반이 ${BENCH_NM}보다 <b>${fx(L.med)}%p 이상</b> ${L.med>0?'앞섰어요':'뒤졌어요'}. 지수가 소수 대형주에 끌려 움직였다는 뜻이에요. 그래서 ①·②는 ${BENCH_NM} 대비 절대값이 아니라 <b>종목끼리의 순위</b>(상·하위⅓)로 나눠요. ②에 ${BENCH_NM} 대비 ${L.med>0?'+':'−'}가 찍혀 있어도 <b>"다른 종목들보다 덜 반응했다"</b>는 뜻이에요.</div>`:''}
   <div class="radar-sec">${LEVER_KIND.wake.t} — ${LEVER_KIND.wake.d}</div>
-  <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake} 재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.</div>
+  <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake}${foldMore(`재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.`)}</div>
   ${L.wake.length ? L.wake.slice(0,LEVER.CAP).map(m=>leverCard(m,'wake')).join('')+more(L.wake,'wake')
     : `<div class="radar-empty">이번 회차에는 해당 종목이 없어요.</div>`}
 
   <div class="radar-sec">${LEVER_KIND.doubt.t} — ${LEVER_KIND.doubt.d}</div>
-  <div class="radar-note">예전 레이더가 찾던 <b>"시장이 안 깨운 종목"</b>이 여기예요. 다만 백테스트에서 이 칸은 <b>평균적으로 우위가 없었어요</b>(미국은 −0.8p). 기회가 되려면 <b>시장이 왜 안 믿는지</b> 밝혀야 해요. 오버행(CB·증자), 일회성 이익, 산업 함정 같은 이유요. 카드를 눌러 GPT 질문으로 그 이유부터 확인해 보세요.</div>
+  <div class="radar-note">예전 레이더가 찾던 <b>"시장이 안 깨운 종목"</b>이 여기예요. 다만 백테스트에서 이 칸은 <b>평균적으로 우위가 없었어요</b>(미국은 −0.8p).${foldMore('기회가 되려면 <b>시장이 왜 안 믿는지</b> 밝혀야 해요. 오버행(CB·증자), 일회성 이익, 산업 함정 같은 이유요. 카드를 눌러 GPT 질문으로 그 이유부터 확인해 보세요.')}</div>
   ${L.doubt.length ? L.doubt.slice(0,LEVER.CAP).map(m=>leverCard(m,'doubt')).join('')+more(L.doubt,'doubt')
     : `<div class="radar-empty">이번 회차에는 해당 종목이 없어요.</div>`}`;
  }
@@ -2677,7 +2715,7 @@ function renderRadar(){
      <div class="ri-m"><span>가속 중앙 <b class="${sg(x.acc)}">${fx(x.acc)}p</b></span><span>분기 중앙 <b class="${sg(x.qsp)}">${fx(x.qsp)}p</b></span>
       <span>RS6M 중앙 ${x.rs==null?'—':fx(x.rs)+'%'}</span><span>반응 중앙 ${e==null?'—':fx(e)+'%p'}</span></div>
      ${x.obs?`<div class="ri-miss">미충족: ${x.miss.join(' · ')}</div>`:''}</div>
-    <div class="ri-side"><button class="ri-copy" title="산업 스냅샷 복사 — 프로젝트룸 GPT 검증용" onclick="event.stopPropagation();copyIndSnap(${i},this)">📋</button><div class="ri-go">산업 보기 →</div></div>
+    <div class="ri-side"><button class="ri-copy" title="산업 스냅샷 복사 — 프로젝트룸 GPT 검증용" onclick="event.stopPropagation();copyIndSnap(${i},this)" aria-label="산업 스냅샷 복사">${ic('copy')}</button><div class="ri-go">산업 보기 →</div></div>
     ${x.obs?'':`<div class="ld-box">${top.length
       ?`<div class="ld-h">주도기업 후보 — <b>${LEAD_NM[LEAD.rule]}</b> 순 · 후보 ${cand.length}종목 중 ${top.length} · <span class="ld-nv" title="${IND_EVID.lead}">순서 미검증</span></div>${top.map(ld).join('')}`
       :`<div class="ld-h">주도기업 후보 없음 — 분기 스프레드 &gt; 0 · 실적 반응 · 최근 4분기 매출이 모두 있고 숫자를 믿을 수 있는 종목이 없어요. '산업 보기'로 산업 전체를 보세요.</div>`}</div>`}
@@ -2689,7 +2727,7 @@ function renderRadar(){
  const pickHtml=!IND_EVID.pick
    ? `<div class="radar-pick off"><div class="rp-h">최우선 후보(주목 산업 ∩ ①) — 이 시장에서는 열지 않아요</div><div class="rp-n">${IND_EVID.pickOff}</div></div>`
    : `<div class="radar-pick"><div class="rp-h">최우선 후보 — 주목 산업 안의 ① <span class="radar-tag">한국 6개월 +3.9p (① 밖 대비)</span></div>
-      <div class="rp-n">과거 한국 데이터에서 근거가 가장 강했던 자리예요. 주목 산업 안에 있으면서 이익이 좋아졌고, 시장이 뉴스로 받은 종목이에요. 그래도 <b>평균의 기울기</b>일 뿐 적중을 뜻하지는 않아요${picks1.length?` · 지금 <b>${picks1.length}종목 · ${pickInd}개 산업</b>${pickInd<=2?' — 산업이 적어서 사실상 산업 한두 개에 거는 셈이에요(같은 산업끼리는 함께 움직여요)':''}`:''}. 산업 스냅샷(📋)으로 산업 논제부터, 그다음 종목 질문으로 검증하세요.</div>
+      <div class="rp-n">과거 한국 데이터에서 근거가 가장 강했던 자리예요. 주목 산업 안에 있으면서 이익이 좋아졌고, 시장이 뉴스로 받은 종목이에요. 그래도 <b>평균의 기울기</b>일 뿐 적중을 뜻하지는 않아요${picks1.length?` · 지금 <b>${picks1.length}종목 · ${pickInd}개 산업</b>${pickInd<=2?' — 산업이 적어서 사실상 산업 한두 개에 거는 셈이에요(같은 산업끼리는 함께 움직여요)':''}`:''}. 산업 스냅샷(줄 오른쪽 복사 버튼)으로 산업 논제부터, 그다음 종목 질문으로 검증하세요.</div>
       ${picks1.length?picks1.map(m=>leverCard(m,'wake')).join('')
         :`<div class="radar-empty">${L.n<LEVER.MIN?'①을 판정할 수 없어서(실적 반응 데이터 부족) 교집합도 낼 수 없어요.':'이번 회차에는 주목 산업 안의 ① 종목이 없어요.'}</div>`}</div>`;
  const indEmpty=`<div class="radar-empty">지금은 <b>주목 산업이 없어요.</b> 안 깨움(가속·분기 중앙 &gt; 0 · RS6M 중앙 &lt; +10% · 후보 1+)도, 막 감지(분기 중앙 상위 40% × 반응 중앙 상위⅓)도 해당하는 산업이 없어요. 산업 전체가 움직이는 때가 아니라 종목별로 갈리는 장이라는 뜻이니, 아래 개별 종목을 보세요.</div>`;
@@ -2700,7 +2738,7 @@ function renderRadar(){
  const indBody=`  ${pickHtml}
 
   <div class="radar-sec">주목 산업 — 시장이 안 깨웠거나 이제 막 감지한 곳 <span class="radar-tag">${IND_EVID.tag}</span></div>
-  <div class="radar-note">${IND_EVID.note}${ilev.judged?'':` <b>막 감지</b>는 지금 판정 불가 — 실적 반응이 있는 판정 산업이 ${ilev.n}개예요(${IND_LEVER.MIN}개 필요). 해당 산업이 없다는 뜻은 아니에요.`} 줄의 📋 버튼으로 산업 스냅샷을 복사해서, 프로젝트룸 GPT에서 <b>산업 판정 → 주도기업 검증</b> 순서로 확인해 보세요. <button class="ind-guide-btn" onclick="event.stopPropagation();copyIndGuide(this)">🏭 산업 검증 GPT 지침 복사하기 — 처음 한 번만</button></div>
+  <div class="radar-note">${IND_EVID.note}${ilev.judged?'':` <b>막 감지</b>는 지금 판정 불가 — 실적 반응이 있는 판정 산업이 ${ilev.n}개예요(${IND_LEVER.MIN}개 필요). 해당 산업이 없다는 뜻은 아니에요.`} 줄 오른쪽의 복사 버튼으로 산업 스냅샷을 복사해서, 프로젝트룸 GPT에서 <b>산업 판정 → 주도기업 검증</b> 순서로 확인해 보세요. <button class="ind-guide-btn" onclick="event.stopPropagation();copyIndGuide(this)">산업 검증 GPT 지침 복사하기 — 처음 한 번만</button></div>
   ${inds.length ? inds.map(indRow).join('') : indEmpty}
   ${indsMore.length?`<details class="radar-more"><summary>주목 산업 ${indsMore.length}개 더 보기</summary>${indsMore.map((x,j)=>indRow(x,inds.length+j)).join('')}</details>`:''}`;
  let indOpen=false; try{indOpen=localStorage.getItem('radarIndOpen')==='1';}catch(e){}
@@ -2714,8 +2752,8 @@ function renderRadar(){
    ${indBody}
   </details>`;
  const radarSub=IND_EVID.order==='lever'
-   ? `이 순서로 보세요. <b>① 깨어나는 레버리지</b>(과거 데이터로 우위가 남은 유일한 목록 · 우위는 작아요) → ② 안 믿는 레버리지 · 흑자전환(관찰) → 맨 아래 <b>주목 산업</b>(접혀 있어요 · 관찰용). 이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 산업은 GPT 검증으로 논제를 세울 때 펼쳐 보세요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.`
-   : `이 순서로 보세요. <b>① 주목 산업</b>(시장이 아직 안 깨웠거나 이제 막 감지한 산업) → <b>② 그 안의 주도기업 후보</b> → <b>③ 산업과 별개인 개별 종목</b>(깨어나는·안 믿는 레버리지 · 흑자전환). 이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.`;
+   ? `이 순서로 보세요. <b>① 깨어나는 레버리지</b>(과거 데이터로 우위가 남은 유일한 목록 · 우위는 작아요) → ② 안 믿는 레버리지 · 흑자전환(관찰) → 맨 아래 <b>주목 산업</b>(접혀 있어요 · 관찰용).${foldMore('이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 산업은 GPT 검증으로 논제를 세울 때 펼쳐 보세요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.')}`
+   : `이 순서로 보세요. <b>① 주목 산업</b>(시장이 아직 안 깨웠거나 이제 막 감지한 산업) → <b>② 그 안의 주도기업 후보</b> → <b>③ 산업과 별개인 개별 종목</b>(깨어나는·안 믿는 레버리지 · 흑자전환).${foldMore('이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.')}`;
  panel.innerHTML=`
   <div class="radar-head">선취매 레이더<i class="help-i" onclick="tip('radar')">i</i></div>
   <div class="radar-sub">${radarSub}</div>
@@ -2810,8 +2848,8 @@ function renderTop5(){
     <div class="t5-cta">트레이드 카드 보기 →</div>
    </div>`).join('')}
   <div class="snap-bar">
-   <button class="snap-btn" onclick="saveSnapshot()">📸 오늘 TOP5 저장하기</button>
-   <button class="snap-btn ghost" onclick="toggleSnapshots()">📋 저장한 기록 보기</button>
+   <button class="snap-btn" onclick="saveSnapshot()">오늘 TOP5 저장하기</button>
+   <button class="snap-btn ghost" onclick="toggleSnapshots()">저장한 기록 보기</button>
    <span class="snap-hint">고정된 점수 규칙을 시간으로 검증해요. 매주 한 번 저장하고, 분기 뒤 성과를 확인해 보세요.</span>
   </div>
   <div id="snapList"></div>
@@ -2844,7 +2882,7 @@ async function toggleSnapshots(force){
  if(!items.length){box.innerHTML='<div class="snap-hint" style="padding:8px 0">아직 저장한 기록이 없어요. 매주 한 번 눌러서 TOP5를 남겨 보세요.</div>';return;}
  items.sort((a,b)=>b.key.localeCompare(a.key));
  box.innerHTML=items.map(it=>`<div class="snap-item">
-   <div class="snap-h"><span class="snap-date">📅 ${it.date} 저장</span>
+   <div class="snap-h"><span class="snap-date">${it.date} 저장</span>
      <button class="snap-del" onclick="delSnapshot('${it.key}')">삭제</button></div>
    <div class="snap-picks">${(it.picks||[]).map(p=>
      `<span class="snap-pick" onclick="openTrade('${p.tk}')">${p.rank}. <b>${p.tk}</b> ${p.pts}점·연${p.spread>0?'+':''}${p.spread}p·RS6M ${p.rs6==null?'—':p.rs6+'%'}</span>`).join('')}</div>
@@ -2927,7 +2965,7 @@ function renderWatch(){
  items.sort((a,b)=>(order[a.st.c]-order[b.st.c]) || ((a.m.d_until==null?999:a.m.d_until)-(b.m.d_until==null?999:b.m.d_until)));
  const cards=items.map(({tk,m,st})=>`
    <div class="wl-card ${st.c}">
-    <button class="wl-del" onclick="delWatch('${tk}')" aria-label="빼기">×</button>
+    <button class="wl-del" onclick="delWatch('${tk}')" aria-label="빼기">${ic('close')}</button>
     <div class="wl-r1"><span class="wl-light"></span><span><span class="wl-tk">${tk}</span> <span class="wl-nm">${m.nm}</span></span>
      <span class="wl-status ${st.c}">${st.label}</span></div>
     <div class="wl-metrics">
@@ -2996,7 +3034,7 @@ const GUIDE_VER=(GPT_GUIDE.match(/\[지침 버전\]\s*(\S+)/)||[])[1]||'?';
 function copyGptGuide(btn){
  const prev=document.getElementById('promptPreview');
  if(prev){prev.textContent=GPT_GUIDE;prev.classList.add('show');}
- const done=()=>{btn.textContent='✅ 복사했어요. GPT의 Instructions(지침) 칸에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='🧭 GPT 지침 복사하기 — 처음 한 번만';btn.classList.remove('done');},2600);};
+ const done=()=>{btn.textContent='복사했어요. GPT의 Instructions(지침) 칸에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='GPT 지침 복사하기 — 처음 한 번만';btn.classList.remove('done');},2600);};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(GPT_GUIDE).then(done).catch(()=>{fallbackCopy(GPT_GUIDE);done();});}
  else{fallbackCopy(GPT_GUIDE);done();}
 }
@@ -3004,7 +3042,7 @@ function copyPrompt(tk,btn){
  const txt=buildPrompt(tk);
  const prev=document.getElementById('promptPreview');
  prev.textContent=txt; prev.classList.add('show');
- const done=()=>{btn.textContent='✅ 복사했어요. GPT나 Claude에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='📋 분석 질문 복사하기';btn.classList.remove('done');},2500);};
+ const done=()=>{btn.textContent='복사했어요. GPT나 Claude에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='분석 질문 복사하기';btn.classList.remove('done');},2500);};
  if(navigator.clipboard&&navigator.clipboard.writeText){
    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done();});
  }else{fallbackCopy(txt);done();}
@@ -3195,14 +3233,14 @@ ${indCheck(x)}`;
 function copySnapText(txt,btn,restore){
  const prev=document.getElementById('promptPreview');
  if(prev){prev.textContent=txt;prev.classList.add('show');}
- const done=()=>{btn.textContent='✅ 복사됨';setTimeout(()=>{btn.textContent=restore;},2000);};
+ const done=()=>{btn.innerHTML=ic('check')+'복사됨';setTimeout(()=>{btn.innerHTML=restore;},2000);};
  if(navigator.clipboard&&navigator.clipboard.writeText){
    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done();});
  }else{fallbackCopy(txt);done();}
 }
 function copyIndSnap(i,btn){
  const x=LAST_INDS[i]; if(!x) return;
- copySnapText(indSnapshot(x),btn,'📋');
+ copySnapText(indSnapshot(x),btn,ic('copy'));
 }
 // 트리·랭킹에서 산업을 펼치면 나오는 버튼. 레이더 목록에 없는 산업도 눌리므로
 // 판정을 여기서 붙여 넘긴다(indAggJudged).
@@ -3210,9 +3248,9 @@ function copyIndSnapSub(si,btn){
  const s=D.subs[si]; if(!s) return;
  copySnapText(indSnapshot(indAggJudged(s)),btn,SUB_COPY_LABEL);
 }
-const SUB_COPY_LABEL='📋 산업 스냅샷 복사';
+const SUB_COPY_LABEL='산업 스냅샷 복사';
 function copyIndGuide(btn){
- const done=()=>{btn.textContent='✅ 복사했어요. 프로젝트룸의 Instructions(지침) 칸에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='🏭 산업 검증 GPT 지침 복사하기 — 처음 한 번만';btn.classList.remove('done');},2600);};
+ const done=()=>{btn.textContent='복사했어요. 프로젝트룸의 Instructions(지침) 칸에 붙여 넣으세요';btn.classList.add('done');setTimeout(()=>{btn.textContent='산업 검증 GPT 지침 복사하기 — 처음 한 번만';btn.classList.remove('done');},2600);};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(IND_GUIDE).then(done).catch(()=>{fallbackCopy(IND_GUIDE);done();});}
  else{fallbackCopy(IND_GUIDE);done();}
 }

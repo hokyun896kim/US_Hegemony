@@ -179,7 +179,9 @@ for (const [page_file, MODE] of [['index.html','dark'],['index.html','light'],['
       return .2126 * f(+m[0]) + .7152 * f(+m[1]) + .0722 * f(+m[2]); };
     return { theme: el.getAttribute('data-theme'),
              lum: Math.round(lum(getComputedStyle(document.body).backgroundColor) * 1000) / 1000,
-             label: (document.getElementById('hdTheme') || {}).textContent };
+             label: (document.getElementById('hdTheme') || {}).textContent,
+             icon: !!document.querySelector('#hdTheme svg.ic'),
+             bar: [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content).join(',') };
   });
   t(!!(await read()).label, '테마 토글 버튼이 화면에 있다');
   seq.push(await read());
@@ -193,6 +195,11 @@ for (const [page_file, MODE] of [['index.html','dark'],['index.html','light'],['
   t(s1.theme === 'light' && s1.lum > .5, `1번 누름 → 밝게 고정 (${s1.lum})`);
   t(s2.theme === 'dark' && s2.lum < .12, `2번 누름 → 어둡게 (${s2.lum})`);
   t(s3.theme === null && s3.lum > .5, `3번 누름 → 시스템 설정으로 복귀 (${s3.lum})`);
+  // 버튼은 글자 기호(◐☀☾)가 아니라 그린 아이콘 + 읽어 주는 이름
+  t(seq.every(s => s.icon && /화면 테마/.test(s.label)), '테마 버튼 — 그린 아이콘 + 화면 낭독용 이름');
+  // 주소창 색(theme-color)도 손으로 고른 테마를 따라간다. 첫 번째 값은 매니페스트와 같아야 한다(smoke_ux)
+  t(s0.bar === '#F2F4F6,#101013' && s1.bar === '#F2F4F6,#F2F4F6' && s2.bar === '#101013,#101013' && s3.bar === '#F2F4F6,#101013',
+    `주소창 색이 고른 테마를 따라간다 (${[s0, s1, s2, s3].map(s => s.bar).join(' → ')})`);
   // 새로고침해도 유지되는가
   await p2.evaluate(() => document.getElementById('hdTheme').click());
   await p2.evaluate(() => document.getElementById('hdTheme').click());

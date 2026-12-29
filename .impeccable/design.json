@@ -1,0 +1,300 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-29T02:27:29Z",
+ "title": "Design System: 헤게모니 트리",
+ "extensions": {
+  "colorMeta": {
+   "blue": {
+    "role": "primary",
+    "displayName": "토스 블루",
+    "canonical": "#3182F6",
+    "tonalRamp": [
+     "#0B2A66",
+     "#123F99",
+     "#1B64DA",
+     "#0F6DF5",
+     "#3182F6",
+     "#90C2FF",
+     "#C9E2FF",
+     "#E8F3FF"
+    ]
+   },
+   "blue-fill": {
+    "role": "primary",
+    "displayName": "채움 블루",
+    "canonical": "#0F6DF5"
+   },
+   "blue-text": {
+    "role": "primary",
+    "displayName": "글자 블루",
+    "canonical": "#1B64DA"
+   },
+   "red-fill": {
+    "role": "secondary",
+    "displayName": "상승 레드",
+    "canonical": "#F04452",
+    "tonalRamp": [
+     "#5C0E16",
+     "#8F1620",
+     "#D22030",
+     "#F04452",
+     "#F66570",
+     "#FFA8AE",
+     "#FFD4D6",
+     "#FFEEEE"
+    ]
+   },
+   "green-fill": {
+    "role": "secondary",
+    "displayName": "확인 그린",
+    "canonical": "#03B26C",
+    "tonalRamp": [
+     "#01321F",
+     "#015A37",
+     "#02804E",
+     "#03B26C",
+     "#3DD08C",
+     "#8FE3BC",
+     "#C6EBDA",
+     "#EAF8F1"
+    ]
+   },
+   "orange-fill": {
+    "role": "secondary",
+    "displayName": "주의 오렌지",
+    "canonical": "#FE9800",
+    "tonalRamp": [
+     "#402600",
+     "#704300",
+     "#A16000",
+     "#D17F00",
+     "#FE9800",
+     "#FFC267",
+     "#FFE0B2",
+     "#FFF3E0"
+    ]
+   },
+   "page": {
+    "role": "neutral",
+    "displayName": "바탕",
+    "canonical": "#F2F4F6"
+   },
+   "card": {
+    "role": "neutral",
+    "displayName": "카드",
+    "canonical": "#FFFFFF"
+   },
+   "tile": {
+    "role": "neutral",
+    "displayName": "타일",
+    "canonical": "#F9FAFB"
+   },
+   "text-1": {
+    "role": "neutral",
+    "displayName": "글자(진함)",
+    "canonical": "#191F28",
+    "tonalRamp": [
+     "#191F28",
+     "#333D4B",
+     "#4E5968",
+     "#66717E",
+     "#8B95A1",
+     "#B0B8C1",
+     "#D1D6DB",
+     "#E5E8EB"
+    ]
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "페이지 제목 한 곳."
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "섹션 카드 제목."
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "카드 안 소제목."
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "설명 문장."
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "배지."
+   },
+   "number": {
+    "displayName": "Number",
+    "purpose": "큰 숫자. 등폭(tabular-nums)."
+   }
+  },
+  "shadows": [
+   {
+    "name": "popup",
+    "value": "0 16px 48px rgba(0,0,0,.18)",
+    "purpose": "데스크톱 가운데 팝업."
+   },
+   {
+    "name": "sheet",
+    "value": "0 -8px 32px rgba(0,0,0,.10)",
+    "purpose": "폰 바텀시트. 다크는 .5."
+   }
+  ],
+  "motion": [
+   {
+    "name": "press",
+    "value": "transform .1s",
+    "purpose": "누르면 0.92~0.99배로 줄어든다."
+   },
+   {
+    "name": "sheet-in",
+    "value": ".28s cubic-bezier(.2,.8,.2,1)",
+    "purpose": "바텀시트가 올라온다."
+   },
+   {
+    "name": "popup-in",
+    "value": ".22s cubic-bezier(.2,.8,.2,1)",
+    "purpose": "데스크톱 팝업이 12px 떠오른다."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "phone",
+    "value": "640px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "큰 버튼",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "화면에서 가장 중요한 동작 하나.",
+   "html": "<button class=\"ds-btn\">분석 질문 복사하기</button>",
+   "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--blue-fill,#0F6DF5);color:#fff;font:700 16px/1 inherit;min-height:52px;padding:0 20px;cursor:pointer;transition:transform .1s,background .15s}.ds-btn:active{transform:scale(.98);background:var(--blue-press,#1B64DA)}.ds-btn:focus-visible{outline:2px solid var(--blue,#3182F6);outline-offset:2px}"
+  },
+  {
+   "name": "보조 버튼",
+   "kind": "button",
+   "refersTo": "button-weak",
+   "description": "큰 버튼 옆의 두 번째 동작.",
+   "html": "<button class=\"ds-btn-weak\">GPT 지침 복사하기</button>",
+   "css": ".ds-btn-weak{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--blue-weak,#E8F3FF);color:var(--blue-text,#1B64DA);font:600 15px/1 inherit;min-height:48px;padding:0 20px;cursor:pointer;transition:transform .1s}.ds-btn-weak:active{transform:scale(.98);background:var(--blue-weak2,#C9E2FF)}.ds-btn-weak:focus-visible{outline:2px solid var(--blue,#3182F6);outline-offset:2px}"
+  },
+  {
+   "name": "칩 버튼",
+   "kind": "chip",
+   "refersTo": "button-chip",
+   "description": "줄 안의 작은 동작.",
+   "html": "<button class=\"ds-chip\">트레이드 카드</button>",
+   "css": ".ds-chip{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:8px;background:var(--tile2,#F2F4F6);color:var(--t2,#4E5968);font:600 13px/1.4 inherit;padding:5px 10px;cursor:pointer;transition:transform .1s}.ds-chip:active{transform:scale(.96)}.ds-chip:focus-visible{outline:2px solid var(--blue,#3182F6);outline-offset:2px}"
+  },
+  {
+   "name": "배지",
+   "kind": "chip",
+   "refersTo": "badge",
+   "description": "옅은 바탕 + 진한 글자. 강함·양호·주의·위험·중립.",
+   "html": "<span class=\"ds-badge ds-b-hi\">강함</span> <span class=\"ds-badge ds-b-ok\">양호</span> <span class=\"ds-badge ds-b-warn\">흑자전환</span> <span class=\"ds-badge ds-b-neg\">마진압박</span> <span class=\"ds-badge\">미미</span>",
+   "css": ".ds-badge{display:inline-flex;align-items:center;font:600 12px/1.4 inherit;border-radius:6px;padding:1px 6px;background:var(--tile2,#F2F4F6);color:var(--t2,#4E5968)}.ds-b-hi{background:var(--blue-weak,#E8F3FF);color:var(--blue-text,#1B64DA)}.ds-b-ok{background:var(--green-weak,#EAF8F1);color:var(--green-text,#02804E)}.ds-b-warn{background:var(--orange-weak,#FFF3E0);color:var(--orange-text,#A16000)}.ds-b-neg{background:var(--red-weak,#FFEEEE);color:var(--red-text,#D22030)}"
+  },
+  {
+   "name": "카드와 타일",
+   "kind": "card",
+   "refersTo": "card",
+   "description": "흰 카드 안에 옅은 회색 타일. 그림자·테두리 없음.",
+   "html": "<div class=\"ds-card\"><div class=\"ds-card-h\">선취매 레이더</div><div class=\"ds-tile\">핵심 문장만 먼저 보이고, 근거는 접어 둬요.</div></div>",
+   "css": ".ds-card{background:var(--card,#fff);border-radius:24px;padding:22px 20px;color:var(--t1,#191F28)}.ds-card-h{font:700 20px/1.4 inherit;letter-spacing:-.02em;margin:0 0 10px}.ds-tile{background:var(--tile,#F9FAFB);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6;color:var(--t2,#4E5968)}"
+  },
+  {
+   "name": "레이더 숫자 칸",
+   "kind": "custom",
+   "refersTo": "tile",
+   "description": "이름 위, 숫자 아래. 지금 볼 칸 하나만 파랗게.",
+   "html": "<div class=\"ds-rf-row\"><div class=\"ds-rf\">판정 가능<b>178</b></div><div class=\"ds-rf ds-rf-on\">① 깨어남<b>19</b></div></div>",
+   "css": ".ds-rf-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ds-rf{background:var(--tile,#F9FAFB);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--t3,#66717E)}.ds-rf b{display:block;margin-top:1px;font-size:17px;font-weight:700;color:var(--t1,#191F28);font-variant-numeric:tabular-nums}.ds-rf-on{background:var(--blue-weak,#E8F3FF);color:var(--blue-text,#1B64DA)}.ds-rf-on b{color:var(--blue-text,#1B64DA)}"
+  },
+  {
+   "name": "검색 입력",
+   "kind": "input",
+   "refersTo": "input",
+   "description": "회색 면, 초점은 파란 테두리.",
+   "html": "<input class=\"ds-input\" placeholder=\"산업이나 종목 검색\">",
+   "css": ".ds-input{width:100%;height:48px;padding:0 16px;background:var(--tile2,#F2F4F6);border:2px solid transparent;border-radius:12px;color:var(--t1,#191F28);font:400 16px/1 inherit;outline:none;caret-color:var(--blue,#3182F6);transition:border-color .15s,background .15s}.ds-input::placeholder{color:var(--t3,#66717E)}.ds-input:focus{border-color:var(--blue,#3182F6);background:var(--card,#fff)}"
+  },
+  {
+   "name": "탭",
+   "kind": "nav",
+   "refersTo": "tab",
+   "description": "밑줄 탭. 넘치면 옆으로 민다.",
+   "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\">산업 트리</button><button class=\"ds-tab\">세부산업 순위</button><button class=\"ds-tab\">시그널</button></div>",
+   "css": ".ds-tabs{display:flex;gap:4px;border-bottom:1px solid var(--divider,#F2F4F6)}.ds-tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--t3,#66717E);font:600 15px/1.4 inherit;padding:12px 8px 10px;cursor:pointer;white-space:nowrap}.ds-tab:hover{color:var(--t2,#4E5968)}.ds-tab-on{color:var(--t1,#191F28);font-weight:700;border-bottom-color:var(--t1,#191F28)}.ds-tab:focus-visible{outline:2px solid var(--blue,#3182F6);outline-offset:2px}"
+  }
+ ],
+ "narrative": {
+  "northStar": "조용한 계기판",
+  "overview": "**Creative North Star: \"조용한 계기판\"**\n\n이 화면은 숫자를 읽고 판단하는 도구입니다. 장을 보기 전후에 아이폰 홈 화면 웹앱으로 열어, 어떤 산업과 종목을 더 들여다볼지 좁히는 데 씁니다. 그래서 화면이 말을 걸지 않습니다. 회색 바탕 위에 흰 카드를 놓고, 선 대신 면과 여백으로 구역을 가르며, 위계는 색이 아니라 글자의 굵기와 크기로 만듭니다. 토스(토스증권)의 문법을 그대로 따릅니다.\n\n색은 뜻이 있을 때만 씁니다. 빨강과 파랑은 가격·증감의 방향(오름 빨강, 내림 파랑)에만 쓰고, 파랑 면은 \"지금 눌러야 할 것\"과 \"지금 선택된 것\"에만 씁니다. 근거의 한계(\"우위는 작아요\", \"검증되지 않았어요\")는 장식 없이 본문 굵기로 적고, 접히는 안내 안으로 숨기지 않습니다.\n\n한국판(`index.html`)과 미국판(`us.html`)은 같은 스타일을 글자 그대로 공유합니다. 한쪽을 고치면 다른 쪽도 같이 고칩니다. 토큰의 원본은 두 파일의 `:root` 이고, 이 문서의 값은 그 사본입니다.",
+  "keyCharacteristics": [
+   "회색 바탕 + 흰 카드 + 옅은 회색 타일, 세 겹의 면으로 깊이를 만든다",
+   "글꼴은 Pretendard 하나, 숫자는 등폭(tabular-nums)",
+   "모바일 먼저: 390px 폭에서 가로 스크롤 없이 읽힌다(넓은 표만 표 안에서 민다)",
+   "라이트·다크 둘 다 지원하고, 글자색은 전부 WCAG AA(4.5:1) 이상",
+   "아이콘은 직접 그린 선 아이콘 한 벌, 제목에는 이모지를 쓰지 않는다"
+  ],
+  "rules": [
+   {
+    "name": "방향색 규칙",
+    "body": "빨강과 파랑 글자는 가격·증감의 방향 전용입니다(오름 빨강 / 내림 파랑, 한국 관행). 강조하려고 빨강·파랑을 쓰지 않습니다. 강조는 굵게만 합니다.",
+    "section": "colors"
+   },
+   {
+    "name": "원색은 면에만 규칙",
+    "body": "`blue`·`red-fill` 같은 원색은 작은 글씨에 못 씁니다. 글자는 항상 `*-text` 단계를 씁니다. `tests/dark.mjs`·`tests/lever.mjs` 가 대비 4.5:1 을 강제합니다.",
+    "section": "colors"
+   },
+   {
+    "name": "색만으로 말하지 않기 규칙",
+    "body": "상태는 색과 함께 글자(▲▼, +/−, \"피크아웃\", \"유지\")로도 읽혀야 합니다.",
+    "section": "colors"
+   },
+   {
+    "name": "등폭 숫자 규칙",
+    "body": "세로로 비교되는 숫자는 전부 `font-variant-numeric: tabular-nums` 입니다.",
+    "section": "typography"
+   },
+   {
+    "name": "11px 바닥 규칙",
+    "body": "폰 화면에서 11px 보다 작은 글자를 쓰지 않습니다. 입력칸은 16px 이상(iOS 가 확대하지 않게).",
+    "section": "typography"
+   },
+   {
+    "name": "핵심 먼저 규칙",
+    "body": "긴 안내는 핵심 문장만 보이고 근거·세부 수치는 \"자세히 보기\"로 접습니다. 지우지 않고 접습니다. 다만 근거의 한계는 접힌 쪽이 아니라 보이는 쪽에 둡니다(`tests/lever.mjs` 가 확인).",
+    "section": "layout"
+   },
+   {
+    "name": "그림자는 떠 있는 것만 규칙",
+    "body": "카드·타일·버튼에는 그림자를 주지 않습니다.",
+    "section": "elevation"
+   }
+  ],
+  "dos": [
+   "**Do** 색 대신 굵기와 크기로 위계를 만든다(400 · 600 · 700).",
+   "**Do** 새 색이 필요하면 `:root` 토큰을 쓰고, 라이트·다크 값을 함께 정한다.",
+   "**Do** 터치 대상은 44px 이상으로 잡는다. 보이는 크기가 작으면 `::after` 로 누르는 범위만 넓힌다.",
+   "**Do** 숫자에는 단위와 기준을 붙인다(\"+8.9%p\", \"코스피 대비\", \"12월 28일 기준\").",
+   "**Do** `index.html` 과 `us.html` 을 함께 고치고 `npm test` 로 확인한다.",
+   "**Do** `prefers-reduced-motion` 을 존중한다(전체 애니메이션·전환을 끈다)."
+  ],
+  "donts": [
+   "**Don't** 빨강·파랑 글자를 강조용으로 쓰지 않는다. 가격·증감 방향 전용이다.",
+   "**Don't** 제목·탭·버튼에 이모지를 붙이지 않는다. 상태 신호등(🔴🟡🟢🔵)처럼 뜻이 있는 기호만, 늘 글자와 함께 쓴다.",
+   "**Don't** 그라데이션, 색 번짐(glow), 유리 효과, 한쪽 색 띠 상자를 쓰지 않는다.",
+   "**Don't** 카드·타일에 그림자나 테두리 선을 넣지 않는다.",
+   "**Don't** 근거의 한계(\"우위는 작아요\", \"검증되지 않았어요\")를 접힌 안내 안에 숨기지 않는다.",
+   "**Don't** 폰에서 페이지가 가로로 밀리게 두지 않는다."
+  ]
+ }
+}
