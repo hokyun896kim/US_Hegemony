@@ -341,7 +341,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   E(`CHANGES={kind:'x',from:'2026-09-15',to:'2026-09-22',top5:{in:[],out:[]},radar:{in:[],out:[]},wake:null}; renderChanges()`);
   const C = w.document.getElementById('changePanel').textContent;
   t(C.includes('① 깨어나는 레버리지') && C.includes('비교할 수 없어요'), '주간 변화 — 지난 회차에 목록이 없으면 비교 불가');
-  t(C.includes('구 레이더(비교용)') && !C.includes('🎯 선취매 레이더'), '주간 변화의 옛 목록 이름은 "구 레이더"');
+  t(C.includes('구 레이더(비교용)') && !C.includes('선취매 레이더'), '주간 변화의 옛 목록 이름은 "구 레이더"');
   t(!C.includes('늦습니다'), "'시장이 깨어남 = 늦었다' 는 옛 해석이 남지 않는다");
   E(`CHANGES.wake={in:[{tk:'M40',nm:'x',ear:22}],out:[{tk:'M59',nm:'y',was:33,now:5,u:'%p',why:'react_own',t:'새 분기 발표 때 시장 반응이 약했어요',kind:'broken'}]}; renderChanges()`);
   const C2 = w.document.getElementById('changePanel').textContent;
