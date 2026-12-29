@@ -357,7 +357,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
         || !r.every(x => c.querySelector('.rc-l.risk').innerHTML.includes(x[2].replace(/&/g, '&amp;'))); });
     t(cards.length > 0 && !bad.length, `카드 — 숫자 셋 · 가장 급한 조심 하나 + 남은 개수 · 펼치면 전부 (${cards.length - bad.length}/${cards.length})`);
     const R = E('radarRisk'), conf = { q_rev: 10, rev: 10 };
-    t(R(conf, true).every(x => x.length === 3 && typeof x[0] === 'number' && x[1] && x[2]), '조심 항목은 [순서, 한 줄, 전체 문장]');
+    t(R(conf, true).every(x => x.length === 4 && typeof x[0] === 'number' && x[1] && x[2] && /^[a-z]+$/.test(x[3])), '조심 항목은 [순서, 한 줄, 전체 문장, 이름표]');
     t(!!P.querySelector('details.radar-crit .radar-gate'), '분위 기준값은 "이번 회차 기준값 보기" 안에 있다');
   }
   const wk = L.wake[0].tk;
