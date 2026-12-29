@@ -141,7 +141,7 @@ input,textarea{caret-color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* 숫자는 등폭 — 세로로 읽혀야 한다 */
 .val,.mval,.tr,.th,.t5-metrics,.rc-m,.ri-m,.tc-badge,.tc-out,.sp,.qsp,.acc,.rs,.cnt,.sec-med,.sub-med,.mrow b,.med,
-.rv-t,.bs-t,.chg-row b,.chg-chip b,.t5-score,.rf b,.bs-big,.tc-rt .rv,.tc-field input{font-variant-numeric:tabular-nums}
+.rv-t,.bs-t,.chg-row b,.t5-score,.rf b,.bs-big,.tc-rt .rv,.tc-field input{font-variant-numeric:tabular-nums}
 
 /* ===== 머리글 ===== */
 .kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -338,14 +338,14 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .alert-done-h{font-size:13px;font-weight:600;color:var(--t3);margin:16px 0 8px;letter-spacing:0;text-transform:none}
 
 /* ===== 주간 변화 ===== */
-.chg-sec{font-size:15px;font-weight:700;color:var(--t1);letter-spacing:0;margin:14px 0 8px}
+.chg-sec{font-size:15px;font-weight:700;color:var(--t1);letter-spacing:0;margin:18px 0 8px}
+.chg-sec span{margin-left:8px;font-size:13px;font-weight:400;color:var(--t3)}
 .chg-sec:first-child{margin-top:0}
-.chg-in{display:flex;flex-wrap:wrap;gap:6px}
-.chg-chip{font-size:13px;border:0;border-radius:8px;padding:5px 10px;background:var(--tile);color:var(--t2);max-width:100%;overflow-wrap:anywhere}
-.chg-chip b{color:var(--t1)}
-.chg-chip span{color:var(--t3);font-size:12px}
-.chg-grp{margin:12px 0 0;border:0;border-radius:16px;background:var(--tile);padding:0 14px}
-.chg-grp[open]{padding-bottom:10px}
+.chg-grp{margin:8px 0 0;border:0;border-radius:16px;background:var(--tile);padding:0 14px}
+.chg-grp[open],div.chg-grp{padding-bottom:6px}
+.chg-grp .chg-none{padding:0 0 4px}
+div.chg-gt{cursor:default}
+div.chg-gt::after{display:none!important}
 .chg-gt{font-size:14px;font-weight:700;margin:0;color:var(--t1);cursor:pointer;list-style:none;display:flex;align-items:center;min-height:44px}
 .chg-gt::-webkit-details-marker{display:none}
 .chg-gt::after{content:"";width:6px;height:6px;margin:-3px 3px 0 auto;border:solid var(--t3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -358,7 +358,7 @@ h1 .ver{font-size:13px;font-weight:600;color:var(--t2);-webkit-text-fill-color:v
 .chg-row b{color:var(--t1)}
 .chg-row .nm2{color:var(--t3);font-size:13px}
 .chg-row .pt{color:var(--t2);font-size:13px;white-space:nowrap}
-.chg-row .rs{display:block;color:var(--t3);font-size:13px;margin-top:2px}
+.chg-row .rs{display:block;color:var(--t2);font-size:14px;margin-top:2px}
 .chg-none{font-size:14px;color:var(--t3);padding:6px 0}
 
 /* ===== 선취매 레이더 ===== */
@@ -1271,7 +1271,7 @@ const TIPS={
  col_rs:{k:"용어 설명",t:"상대강도 (RS)",b:"<p><b>종목 수익률 − 코스피(KOSPI) 수익률</b>이에요(3개월·6개월).</p><p>차트를 가공한 지표가 아니라 수익률을 그대로 뺀 값이에요. +(빨간색)면 시장보다 강했고, −(파란색)면 약했어요. <b>종목을 고르는 신호는 아니에요.</b> 실적으로 고른 종목을 언제 살지(시장이 알아봤는지) 볼 때 쓰는 보조 지표예요.</p>"},
  col_gap:{k:"용어 설명",t:"갭 위험",b:"<p>최근 60거래일 동안 <b>전날 종가와 다음 날 시가가 가장 크게 벌어진 폭(%)</b>이에요.</p><p>주황색은 갭이 큰 종목(H)이에요. 실적 발표 같은 일로 주가가 크게 건너뛰니, 살 때 변동성에 주의하세요. 초록색은 비교적 안정적인 종목(L)이에요. 위험을 관리할 때 참고하는 숫자예요.</p>"},
  col_val:{k:"용어 설명",t:"밸류에이션 (PER)",b:"<p><b>PER</b>은 주가 ÷ 주당순이익이에요. 낮을수록 싸게 평가받고 있다는 뜻이에요. <b>Forward PER</b>은 앞으로 1년 예상 이익으로 계산해요.</p><p>헤게모니가 강해도 PER이 너무 높으면(예: 40 이상) 기대가 이미 가격에 들어가 있을 수 있어요. 그럴 땐 신중하게 들어가세요. PER이 낮고(20 이하) 헤게모니가 강한 조합이 이상적이에요.</p><p><b>숫자 뒤 F</b>는 후행 PER이 없어서 <b>선행(Forward) PER</b>로 대신했다는 뜻이에요. 한국 종목은 야후가 후행 PER을 자주 비워 두거든요.</p>"},
- changes:{k:"기능 설명",t:"지난 회차와 달라진 점",b:"<p>'지난주와 뭐가 달라졌는지' 볼 곳이 없었어요. 매주 남기는 기록(박제)이 저장소에 쌓이면서, 이제 진짜로 비교할 수 있어요.</p><p><b>새로 들어온 종목보다 빠진 이유가 더 중요해요.</b> 지난주에 산 종목이 목록에서 사라졌다면 그게 가장 급한 정보예요. 그런데 그동안은 사라졌다는 사실조차 알 수 없었어요.</p><p><b>빠진 이유는 뜻이 정반대일 수 있어서 나눠 놨어요.</b></p><p>🔴 <b>논제가 깨짐</b> — 가속이 꺾였거나 매출이 역성장으로 돌아섰어요. 산 이유가 사라졌으니, 갖고 있다면 지금 확인해 보세요.</p><p>🔵 <b>시장이 깨어남</b> — 주가가 올라 구 레이더의 '저반영' 조건에서 빠졌어요. 예전에는 '지금 들어가면 늦다'고 적었지만, 백테스트 결과는 반대였어요. 실적이 나올 때 주가가 반응한 종목이 그 뒤에도 더 나았어요. 그래서 2026-09-23 재설계 뒤로는 <b>① 깨어나는 레버리지</b>가 본 목록이에요.</p><p>⚪ <b>순위·문턱이 밀림</b> — ① 목록은 '스프레드 상위 40% · 반응 상위⅓'이라는 상대 기준이에요. 그래서 종목은 그대로인데 다른 종목이 올라와서 빠질 수 있어요. 종목 자체가 약해진 경우(새 분기 스프레드·반응이 약함)는 🔴로 따로 적어요.</p><p>🟡 <b>데이터 사정</b> — 발표된 실적이 아직 안 들어왔거나, TTM이 최신 분기와 맞지 않아요. 종목이 나빠진 게 아니라 이번 회차 숫자를 믿을 수 없는 거예요. 다음 회차에 돌아올 수 있어요.</p><p><b>빠진 이유는 지어낸 게 아니에요.</b> 화면이 후보를 거를 때 쓰는 판정(accelCheck·priceIn)을 빌드가 그대로 불러와 적어요.</p><p>배점이 다른 회차와는 비교하지 않아요. 바뀐 게 종목인지 배점인지 구분할 수 없기 때문이에요.</p>"},
+ changes:{k:"기능 설명",t:"지난번 목록과 달라진 점",b:"<p>이 사이트는 매주 조건에 맞는 종목을 다시 골라요. 여기서는 <b>지난번에 고른 목록</b>과 <b>이번에 고른 목록</b>을 나란히 놓고, 새로 들어온 종목과 빠진 종목을 보여줘요.</p><p><b>빠진 이유가 더 중요해요.</b> 갖고 있는 종목이 빠졌다면 이유부터 보세요. 이유마다 뜻이 달라요.</p><p><b>이유를 꼭 확인할 종목</b> — 이익이나 매출 흐름이 꺾였거나, 새 실적에 시장 반응이 약했거나, 숫자끼리 맞지 않아요.</p><p><b>주가가 이미 움직인 종목</b> — 구 레이더는 '아직 안 오른 종목'만 담아서, 주가가 움직이면 빠져요. 늦었다는 뜻은 아니에요. 과거 데이터에서는 실적이 나올 때 주가가 반응한 종목이 그 뒤에도 더 나았어요.</p><p><b>이번엔 판단을 미룬 종목</b> — 발표된 실적이 아직 안 들어왔거나 판단할 숫자가 부족해요. 다음번에 돌아올 수 있어요.</p><p><b>순위에서 밀린 종목</b> — 탈락 조건에 걸린 건 아니에요. TOP5는 5등까지만, ①은 상위 종목만 담아서 순위가 낮아지면 빠져요. 자기 점수가 내려서 밀렸을 수도 있으니 옆의 점수 변화를 같이 보세요.</p><p>세 목록은 이래요. <b>① 깨어나는 레버리지</b>는 가장 먼저 볼 목록, <b>TOP5</b>는 점수가 높은 5종목, <b>구 레이더</b>는 예전 방식으로 고른 참고용 목록이에요.</p><p>점수 매기는 방식이 바뀐 주와는 비교하지 않아요. 종목이 바뀐 건지 방식이 바뀐 건지 구분할 수 없기 때문이에요.</p>"},
  blind:{k:"기능 설명",t:"이 도구가 못 보는 것",b:"<p>이 도구는 헤게모니 스프레드(영업이익 YoY − 매출 YoY)가 <b>+인 종목만</b> 올려요. 그래서 스프레드가 −인 종목은 주가가 아무리 올라도 화면 어디에도 안 나와요. <b>점수가 낮은 게 아니라, 아예 안 보이는 거예요.</b></p><p>백테스트에서 이 도구의 우위는 확인되지 않았어요. 그런 도구가 자기 시야 밖을 보여 주지 않으면, 보는 사람은 '여기 없는 건 별로인 종목'이라고 읽게 돼요. 근거 없는 확신이죠. 그래서 거울을 하나 걸어 뒀어요.</p><p><b>실제로 재 보니 미국은 전체 종목의 6%, 한국은 2.6%</b>가 여기에 해당해요. 매출이 +25~31% 느는데 영업이익이 따라오지 않는 고성장 소프트웨어(Atlassian·Palo Alto·Snowflake 같은 기업)도 들어 있어요. 이 도구는 이런 종목을 <b>앞으로도 계속</b> 못 봐요.</p><p><b>⚠️ 매수 후보 목록이 아니에요.</b> '시장이 옳다'는 뜻도 아니에요. RS6M이 높은 것도 이 도구의 백테스트에서는 좋은 신호가 아니었어요(그래서 배점을 15 → 5로 내렸어요). <b>어느 쪽도 검증된 적이 없어요.</b> 이게 가장 정직한 설명이에요.</p><p><b>세 갈래로 나눈 이유가 있어요.</b> 무엇 때문에 이 도구를 비껴갔는지가 갈래마다 달라요. 매출이 이익보다 빨리 느는 종목(성장에 재투자), 매출은 느는데 이익이 줄어드는 종목(비용이 먼저 나감), 매출도 줄어드는 종목(실적으로는 설명이 안 됨)이에요. 세 번째는 자산·정책·테마 때문일 수 있어요.</p>"},
  review:{k:"기능 설명",t:"지난 TOP5 성적",b:"<p>매주 기록한(박제한) TOP5를 <b>그대로 두고</b> 그 뒤의 성과를 적어요. 고른 뒤에 목록을 고치지 않으니, 지금 화면의 점수가 실제로 어땠는지 꾸밈없이 볼 수 있어요.</p><p><b>굵은 숫자는 지수보다 얼마나 더 벌었는지(초과수익, %p)</b>, 작은 숫자는 그냥 수익률이에요. 수익률만 보면 시장 전체가 좋았던 때를 점수 덕분으로 잘못 읽게 돼요.</p><p><b>통계가 아니라 기록이에요.</b> 아직 회차가 몇 개뿐이라 '이 도구가 시장을 이긴다'고 말할 수 없어요. 그 판정은 회차가 충분히 쌓인 뒤 <code>verify_live.py</code>가 따로 해요. 여기서는 진 종목도 빼지 않고 그대로 둬요.</p><p>상장폐지·거래정지 등으로 가격을 구하지 못한 종목은 <b>—</b>로 남겨요. 빼 버리면 망한 종목이 사라져서 기록이 실제보다 좋아 보이거든요.</p><p><b>목록별 성적</b> — 2026-09-23 선취매 레이더를 다시 설계한 뒤로는 구 레이더와 새 목록(① 깨어남 · ② 안 믿음 · 흑자전환)을 매주 나란히 기록하고, 맨 위 표에 목록별 초과수익 중앙값을 적어요. 비교는 새 목록이 있던 회차끼리만 해요. 기간이 다르면 비교할 수 없거든요.</p>"},
  supply:{k:"실험 기능",t:"🇰🇷 수급 보너스(실험)",b:"<p>한국 시장은 <b>외국인·기관 수급</b>이 중요해서, 최근 순매수를 점수에 더하거나 빼 보는 <b>실험 기능</b>이에요.</p><p><b>더해요</b> — 외국인·기관 함께 매집(쌍끌이) +12 · 외국인 매집 +8 · 기관만 매집 +4<br><b>빼요</b> — 함께 이탈 −10 · 엇갈림(혼조) −2<br>외국인이 500억 넘게 순매수하면 +2, 500억 넘게 순매도하면 −3을 더 반영해요.</p><p><b>⚠️ 지금은 수급을 모으지 않아요.</b> pykrx가 KRX 계정을 요구하도록 바뀌어서 자동 빌드에서 뺐어요. 그래서 토글을 켜도 대부분 0점이에요. 수급은 네이버 금융의 '투자자별 매매동향'에서 직접 확인해 주세요. 데이터가 채워지면 토글이 자동으로 나타나요.</p>"},
@@ -1387,48 +1387,47 @@ async function loadChanges(){
 function renderChanges(){
  const el=document.getElementById('changePanel');
  if(!el||!CHANGES) return;
+ const head=`<div class="lbl">지난번 목록과 달라진 점<i class="help-i" onclick="tip('changes')">i</i></div>`;
  if(!CHANGES.from){
-  el.innerHTML=`<div class="lbl">지난 회차와 달라진 점<i class="help-i" onclick="tip('changes')">i</i></div>
-   <div class="hint">아직 비교할 지난 회차가 없어요. 다음 회차부터 들어오고 빠진 종목과 <b>빠진 이유</b>가 여기 쌓여요.</div>`;
+  el.innerHTML=head+`<div class="none-line">아직 비교할 지난번 목록이 없어요. 다음 주부터 새로 들어온 종목과 빠진 종목, <b>빠진 이유</b>를 보여줘요.</div>`;
   return;
  }
- const GRP=[['broken','🔴 논제가 깨짐','산 이유가 사라졌어요. 갖고 있다면 지금 확인해 보세요.'],
-            // 재설계(2026-09-23) 전에는 '지금 들어가면 늦다' 고 적었다. 백테스트는 반대였다 —
-            // 실적이 나올 때 주가가 반응한 종목이 이후에도 더 나았다. 구 레이더의 조건에서
-            // 빠진 것일 뿐 늦었다는 증거가 아니다.
-            ['priced','🔵 시장이 깨어남','주가가 움직여서 구 레이더의 "저반영" 조건에서 빠졌어요. <b>늦었다는 뜻은 아니에요.</b> 실적이 나올 때 반응한 종목은 ① 깨어나는 레버리지에 들어가요.'],
-            ['data','🟡 데이터 사정','종목이 나빠진 게 아니라, 이번 회차 숫자를 믿을 수 없는 거예요. 다음 회차에 돌아올 수 있어요.'],
-            // TOP5 는 상위 5개만 남는 목록이라 '남이 올라서 밀린 것'이 흔하다.
-            // 이걸 '논제가 깨짐'에 섞으면 멀쩡한 종목을 팔게 만든다.
-            ['rank','⚪ 순위·문턱이 밀림','다른 종목이 올라와서 밀렸을 뿐, <b>이 종목이 나빠진 건 아니에요.</b>']];
+ const day=s=>{const p=String(s).split('-');return `${+p[1]}월 ${+p[2]}일`;};
+ // [종류, 이름, 뜻] — 급한 것부터. 뜻이 서로 달라서 섞지 않는다.
+ const GRP=[['broken','이유를 꼭 확인할 종목','고른 이유가 약해졌거나 숫자를 믿기 어려워졌어요. 갖고 있다면 먼저 보세요.'],
+            // 백테스트에서 실적 때 주가가 반응한 종목이 이후에도 더 나았다 — '늦었다' 고 적지 않는다.
+            ['priced','주가가 이미 움직인 종목','"아직 안 오른 종목" 조건에서 빠졌어요. <b>늦었다는 뜻은 아니에요.</b>'],
+            ['data','이번엔 판단을 미룬 종목','실적 숫자가 아직 안 들어왔거나 부족해요. 다음번에 돌아올 수 있어요.'],
+            // 점수·문턱에 밀린 것을 '고른 이유가 약해짐' 에 섞으면 멀쩡한 종목을 팔게 만든다.
+            ['rank','순위에서 밀린 종목','탈락 조건에 걸린 게 아니라, 다른 종목보다 순위가 낮아졌어요.']];
  const same=[];
- const block=(key,label)=>{
-  // null 은 '지난 회차에 이 목록이 없었다' 는 뜻이다 — 이번 목록 전체를 새로 들어온
+ const block=(key,label,what)=>{
+  const sec=`<div class="chg-sec">${label}<span>${what}</span></div>`;
+  // null 은 '지난번에 이 목록이 없었다' 는 뜻이다 — 이번 목록 전체를 새로 들어온
   // 것처럼 보이게 하면 거짓이다.
-  if(CHANGES[key]===null) return `<div class="chg-sec">${label}</div><div class="chg-none">지난 회차에는 이 목록이 없어서 비교할 수 없어요. 다음 회차부터 쌓여요.</div>`;
+  if(CHANGES[key]===null) return sec+`<div class="chg-none">지난번에는 이 목록이 없어서 비교할 수 없어요. 다음번부터 보여줘요.</div>`;
   const o=CHANGES[key]||{in:[],out:[]};
   if(!o.in.length && !o.out.length){ same.push(label); return ''; }   // 변화 없는 목록은 맨 아래 한 줄로 모은다
-  const ins=o.in.length
-   ? `<div class="chg-in">${o.in.map(x=>`<span class="chg-chip">🆕 <b>${x.tk}</b> <span>${x.nm||''}${x.pts!=null?` · ${x.pts}점`:''}${x.ear!=null?` · 반응 ${x.ear>0?'+':''}${x.ear}%p`:''}</span></span>`).join('')}</div>`
-   : `<div class="chg-none">새로 들어온 종목 없음</div>`;
+  const ins=!o.in.length?'':`<div class="chg-grp"><div class="chg-gt">새로 들어온 종목 ${o.in.length}개</div>
+    ${o.in.map(x=>`<div class="chg-row"><b>${x.tk}</b> <span class="nm2">${x.nm||''}</span>
+      <span class="pt">${x.pts!=null?`${x.pts}점`:''}${x.ear!=null?`반응 ${x.ear>0?'+':''}${x.ear}%p`:''}</span></div>`).join('')}</div>`;
   const outs=GRP.map(([k,t,note])=>{
    const rows=o.out.filter(x=>x.kind===k);
    if(!rows.length) return '';
-   // 지금 확인할 일(논제가 깨짐)만 펼쳐 두고, 종목이 나빠진 게 아닌 묶음은 접어 둔다
-   return `<details class="chg-grp ${k}"${k==='broken'?' open':''}><summary class="chg-gt">${t} ${rows.length}</summary>
-    <div class="chg-none" style="padding:0 0 4px">${note}</div>
+   // 이유가 핵심이라 펼쳐 둔다. 급하지 않은 묶음이 길 때만 접는다.
+   return `<details class="chg-grp ${k}"${k==='broken'||rows.length<=3?' open':''}><summary class="chg-gt">빠짐 · ${t} ${rows.length}개</summary>
+    <div class="chg-none">${note}</div>
     ${rows.map(x=>`<div class="chg-row"><b>${x.tk}</b> <span class="nm2">${x.nm||''}</span>
-      <span class="pt">${x.was!=null?x.was:'—'} → ${x.now!=null?x.now:'—'}${x.u||'점'}</span>
+      <span class="pt">${key==='wake'?'반응 ':''}${x.was!=null?x.was:'—'} → ${x.now!=null?x.now:'—'}${x.u||'점'}</span>
       <span class="rs">${x.t}${x.pi?` (${x.pi})`:''}</span></div>`).join('')}</details>`;
   }).join('');
-  return `<div class="chg-sec">${label} · 들어옴 ${o.in.length} · 빠짐 ${o.out.length}</div>${ins}${outs}`;
+  return sec+ins+outs;
  };
- const body=block('wake','① 깨어나는 레버리지')+block('top5','TOP5')+block('radar','구 레이더(비교용)');
- el.innerHTML=`
- <div class="lbl">지난 회차와 달라진 점<i class="help-i" onclick="tip('changes')">i</i></div>
- <div class="none-line"><b>${CHANGES.from} → ${CHANGES.to}</b>${body?' 비교':' 사이에 바뀐 종목이 없어요.'}</div>
+ const body=block('wake','① 깨어나는 레버리지','가장 먼저 볼 목록')+block('top5','TOP5','점수가 높은 5종목')+block('radar','구 레이더(비교용)','예전 방식 · 참고만');
+ el.innerHTML=`${head}
+ <div class="none-line"><b>${day(CHANGES.from)}</b>에 뽑은 목록과 <b>${day(CHANGES.to)}</b>에 뽑은 목록을 비교했어요.${body?' 들어왔다고 사라는 뜻도, 빠졌다고 팔라는 뜻도 아니에요. <b>빠진 이유</b>를 먼저 보세요.':' 바뀐 종목이 없어요.'}</div>
  ${body}
- ${body&&same.length?`<div class="chg-none">변화 없음: ${same.join(' · ')}</div>`:''}`;
+ ${body&&same.length?`<div class="chg-none">그대로인 목록: ${same.join(' · ')}</div>`:''}`;
 }
 // ── 사각지대: 이 도구가 못 보는 것 ─────────────────────────────────
 //

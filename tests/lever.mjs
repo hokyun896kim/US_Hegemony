@@ -367,6 +367,8 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   t(!C.includes('늦습니다'), "'시장이 깨어남 = 늦었다' 는 옛 해석이 남지 않는다");
   E(`CHANGES.wake={in:[{tk:'M40',nm:'x',ear:22}],out:[{tk:'M59',nm:'y',was:33,now:5,u:'%p',why:'react_own',t:'새 분기 발표 때 시장 반응이 약했어요',kind:'broken'}]}; renderChanges()`);
   const C2 = w.document.getElementById('changePanel').textContent;
+  t(/9월 15일.*9월 22일.*비교했어요/.test(C2) && /팔라는 뜻도 아니에요/.test(C2), '주간 변화 — 무엇을 비교했는지, 매매 신호가 아님을 먼저 말한다');
+  t(!/논제|회차|문턱/.test(C2), '주간 변화 — 설계 용어를 쓰지 않는다');
   t(C2.includes('반응 +22%p') && C2.includes('33 → 5%p'), '주간 변화 — 반응 값을 %p 로 적는다(점수가 아니다)');
 
   // 복기 — 목록별 성적표
