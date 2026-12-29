@@ -1,0 +1,17 @@
+name: US earnings date probe (임시)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/probe/**', '.github/workflows/us_earn_probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet yfinance lxml
+      - run: python -W ignore .github/probe/earn.py
