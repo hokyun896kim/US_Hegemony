@@ -548,7 +548,6 @@ div.chg-gt::after{display:none!important}
 /* 갭위험은 가격 방향이 아니라 판단 — 빨강/파랑이 아니라 주의(주황)/안정(초록) */
 .rs.gap-h{color:var(--orange-text);font-weight:600}.rs.gap-l{color:var(--green-text)}
 .ir-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 6px 12px 8px;border-bottom:1px solid var(--divider);min-width:560px}
-.tc-rel{font-size:11px;color:var(--mut);margin-top:2px}
 .ir-date{font-size:12px;color:var(--t3);margin-right:2px}
 .ir-btn{background:var(--tile2);color:var(--t1)}
 .ir-na{font-size:12px;color:var(--t3);padding:3px 0}
@@ -1666,7 +1665,7 @@ function openTrade(tk){
    <div class="tc-badge"><div class="bl">RS 6M</div><div class="bv ${sg(m.rs6)}">${m.rs6==null?'—':(m.rs6>0?'+':'')+m.rs6+'%'}</div></div>
    <div class="tc-badge"><div class="bl">갭위험</div><div class="bv ${m.gaplvl=='H'?'n':m.gaplvl=='L'?'g':'m'}">${m.gap!=null?m.gap+'%':'—'}</div></div>
    <div class="tc-badge"><div class="bl">PER / Fwd</div><div class="bv ${valColor(m.pe!=null?m.pe:m.fpe)}">${peShow(m)}${(m.pe!=null&&m.fpe!=null)?' / '+m.fpe.toFixed(1):''}</div></div>
-   <div class="tc-badge" title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익"><div class="bl">실적 반응</div><div class="bv ${sg(earOf(m))}">${earOf(m)==null?'—':(earOf(m)>0?'+':'')+earOf(m)+'%p'}</div>${earRankTxt(m)?`<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${earRankTxt(m)}</div>`:''}${relTxt(m)?`<div class="tc-rel">${relTxt(m)}</div>`:''}</div>
+   <div class="tc-badge" title="분기말 종가 → 발표일+2거래일, ${BENCH_NM} 대비 초과수익"><div class="bl">실적 반응</div><div class="bv ${sg(earOf(m))}">${earOf(m)==null?'—':(earOf(m)>0?'+':'')+earOf(m)+'%p'}</div>${earRankTxt(m)?`<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${earRankTxt(m)}</div>`:''}${relTxt(m)?`<div style="font-size:11px;color:var(--mut);margin-top:2px">${relTxt(m)}</div>`:''}</div>
    <div class="tc-badge" style="min-width:160px"><div class="bl">선취매 레이더</div><div class="bv ${({wake:'g',doubt:'m',flip:'m'})[leverKind(m)]||'m'}" style="font-size:12px">${(LEVER_KIND[leverKind(m)]||{t:'해당 없음'}).t}</div></div>
   </div>
   ${qChart(m)}

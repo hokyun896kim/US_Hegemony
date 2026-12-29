@@ -127,6 +127,12 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   // 2026-09-23 빌드부터 ear 를 갖고 있으므로 직접 지워서 그 상태를 만든다.
   E(`D=${JSON.stringify(synth(REAL, ms => ms.map(m => ({ ...m, ear: null, ear_to: null }))))}; renderRadar()`);
   t(/실적 반응 데이터가 아직 없어요/.test(w.document.getElementById('radarPanel').textContent), '실적 반응이 없으면 첫 갱신부터 찬다고 안내');
+  if (page === 'us.html') {
+    // SEC 가 막힌 회차의 발표일은 야후에서 온다 — 출처를 숨기지 않는다(refresh_prices.py)
+    const R = o => E(`relTxt(${JSON.stringify({ ear: 5, ear_rel: '2026-11-03', ear_src: '야후', ...o })})`);
+    t(R({}) === '11월 3일 발표 (야후 기준)' && R({ ear_src: 'SEC' }) === '11월 3일 발표' && R({ ear: null }) === '' && R({ ear_rel: null }) === '',
+      `발표일과 출처를 적는다 — 야후면 밝히고, 반응이 없으면 적지 않는다 (${R({})})`);
+  }
   E('D=window.__D; renderRadar()');
   // 숫자를 못 믿는 종목은 뺀다(백테스트에는 이런 종목이 없었다)
   E(`window.__st=staleness; staleness=m=>m.tk==='M59'?{s:'stale',t:''}:window.__st(m)`);
