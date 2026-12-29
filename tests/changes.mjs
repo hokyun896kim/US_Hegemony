@@ -152,7 +152,8 @@ for (const key of ['top5', 'radar']) {
     const m = TK[tk];
     let t = WHY[k];
     if (k === 'rank' && cut != null) t += `. 이번 5위는 ${cut}점이에요`;
-    rec[key].out.push({ tk, nm: x.nm, sec: x.sec, was: x.pts, now: ptsOf(tk),
+    rec[key].out.push({ tk, nm: TK[tk]?.nm || x.nm,   // 예전 박제에는 영문 이름이 남아 있다
+      sec: x.sec, was: x.pts, now: ptsOf(tk),
       why: k, t,
       // 화면이 '늦었다'·'깨졌다'·'밀렸다'를 다른 색으로 그릴 수 있게 종류를 함께 준다
       kind: GOODNEWS.has(k) ? 'priced' : TEMPORARY.has(k) ? 'data'
@@ -187,7 +188,7 @@ if (rec.wake) {
     if (k === 'react_bar') t += ` (기준 ${L.tHi}%p)`;
     if (k === 'spread_own') t += ` (${x.q_spread} → ${m.q_spread}p)`;
     if (k === 'spread_bar') t += ` (기준 ${L.tSp}p)`;
-    rec.wake.out.push({ tk, nm: x.nm, sec: x.sec, was: x.ear, now: m ? earOf(m) : null, u: '%p',
+    rec.wake.out.push({ tk, nm: TK[tk]?.nm || x.nm, sec: x.sec, was: x.ear, now: m ? earOf(m) : null, u: '%p',
       why: k, t,
       kind: TEMPORARY.has(k) ? 'data' : NEUTRAL.has(k) ? 'rank' : 'broken' });
   }

@@ -43,11 +43,13 @@ DART 는 4~6주를 2주로 줄인다. 그런데 **잠정실적은 DART 재무제
 
   python naver.py --selftest        # 네트워크 없이 파싱 검증
   python naver.py --probe 005930    # 실제 응답 구조 확인
+  python naver.py --names           # 데이터 파일의 종목명을 한글로 바꾼다
 """
 from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -68,6 +70,10 @@ UA = {
     "Referer": "https://m.stock.naver.com/",
     "Accept": "application/json, text/plain, */*",
 }
+
+NAME_URL = "https://m.stock.naver.com/api/stock/{code}/basic"   # 200 · stockName
+NAMES_KR = "data/names_kr.json"
+NAMES_DAYS = 30      # 사명 변경은 드물다 — 한 달에 한 번만 다시 확인한다
 
 REV_NAMES = ("매출액", "수익(매출액)", "영업수익", "매출", "수익")
 OP_NAMES = ("영업이익", "영업이익(손실)")
@@ -91,6 +97,90 @@ def _get(url: str, timeout: int = 20):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", "ignore"))
+
+
+def names(codes, cache: str = NAMES_KR, today: date | None = None, get=None, log=print) -> dict:
+    """{6자리 코드: 한글 종목명}. 증권 앱에서 보는 이름과 같다.
+
+    야후는 영문 법인명만 준다(Samsung Heavy Industries Co.). 이름은 표시용이라
+    못 받아도 빌드를 막지 않는다 — 아는 이름만 돌려주고 나머지는 영문이 남는다.
+    """
+    get = get or _get
+    now = (today or date.today()).isoformat()
+    try:
+        with open(cache, encoding="utf-8") as f:
+            known = json.load(f)
+    except Exception:
+        known = {}
+    def old(c):
+        try:
+            return (date.fromisoformat(now) - date.fromisoformat(known[c]["at"])).days >= NAMES_DAYS
+        except Exception:
+            return True
+    miss = got = 0
+    for c in dict.fromkeys(codes):
+        if not old(c):
+            continue
+        try:
+            js = get(NAME_URL.format(code=c))
+            nm = str(js.get("stockName") or "").strip()
+            if str(js.get("itemCode") or c) != c or not nm:
+                raise ValueError("이름 없음")
+            known[c] = {"nm": nm, "at": now}
+            got += 1
+            miss = 0
+        except Exception:
+            miss += 1
+            if miss >= 5:      # 막힌 것이다. 종목마다 시간 초과를 기다리지 않는다
+                log("  [!] 네이버 종목명이 연달아 실패 — 아는 이름만 씁니다")
+                break
+    if got:
+        os.makedirs(os.path.dirname(cache) or ".", exist_ok=True)
+        with open(cache, "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(known.items())), f, ensure_ascii=False, indent=0)
+            f.write("\n")
+        log(f"  한글 종목명 {got}건 새로 받음 (모두 {len(known)}건)")
+    return {c: v["nm"] for c, v in known.items() if v.get("nm")}
+
+
+def put_names(members, ko: dict) -> int:
+    """영문 이름을 한글로 바꾸고 원래 이름은 en 에 남긴다(영문 검색용)."""
+    n = 0
+    for m in members:
+        nm = ko.get(str(m.get("tk") or "").split(".")[0])
+        if not nm:
+            continue
+        if m.get("nm") and m["nm"] != nm and not re.search("[가-힣]", m["nm"]):
+            m["en"] = m["nm"]
+        m["nm"] = nm
+        n += 1
+    return n
+
+
+def apply_names(tree: str = "data/tree_kr.json", others=("data/changes-kr.json", "data/review-kr.json")) -> int:
+    """이미 만들어진 데이터 파일의 이름만 한글로 바꾼다. 여러 번 돌려도 같다."""
+    with open(tree, encoding="utf-8") as f:
+        raw = f.read()
+    d = json.loads(raw)
+    ms = [m for s in d["subs"] for m in s["members"]] + (d.get("flips") or [])
+    docs = [(tree, raw, d)]
+    for p in others:
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                raw = f.read()
+            docs.append((p, raw, json.loads(raw)))
+    rows = [x for _, _, o in docs[1:] for x in walk(o) if x.get("tk")]
+    ko = names([m["tk"].split(".")[0] for m in ms + rows])
+    print(f"  한글 이름 {put_names(ms, ko)}/{len(ms)}종목")
+    put_names(rows, ko)
+    for x in rows:
+        x.pop("en", None)
+    for p, raw, o in docs:
+        # 파일마다 쓰던 모양(빈칸·끝 줄바꿈)을 지켜 이름만 바뀐 것으로 남긴다
+        sep = (", ", ": ") if '": ' in raw[:200] else (",", ":")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(json.dumps(o, ensure_ascii=False, separators=sep) + ("\n" if raw.endswith("\n") else ""))
+    return 0
 
 
 def _norm(s) -> str:
@@ -451,6 +541,37 @@ def selftest() -> int:
     t(splice(D2, [("2025-12-31", 100.0, 10.0)], log=lambda *a: None)[1] == 0,
       "네이버가 더 최근 분기를 못 주면 얹을 게 없다")
 
+    # 한글 종목명
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        c = os.path.join(td, "n.json")
+        calls = []
+        def fake(url):
+            code = url.split("/")[-2]
+            calls.append(code)
+            if code == "000002":
+                raise OSError("막힘")
+            return {"itemCode": code, "stockName": "이름" + code[-1]}
+        q = dict(cache=c, get=fake, log=lambda *a: None)
+        ko = names(["000001", "000002"], today=date(2026, 1, 1), **q)
+        t(ko == {"000001": "이름1"}, "못 받은 이름은 비워 두고 계속한다")
+        calls.clear()
+        names(["000001"], today=date(2026, 1, 20), **q)
+        t(not calls, "한 달 안에는 다시 묻지 않는다")
+        names(["000001"], today=date(2026, 2, 5), **q)
+        t(calls == ["000001"], "한 달이 지나면 사명 변경을 확인한다")
+        calls.clear()
+        def down(url):
+            calls.append(url)
+            raise OSError("막힘")
+        ko = names([f"{i:06d}" for i in range(1, 60)], cache=c, get=down, today=date(2026, 5, 1),
+                   log=lambda *a: None)
+        t(len(calls) == 5 and ko == {"000001": "이름1"}, "막히면 5번에서 멈추고 아는 이름을 쓴다")
+        ms = [{"tk": "000001.KS", "nm": "One Co."}, {"tk": "000009.KQ", "nm": "Nine Co."}]
+        put_names(ms, ko); put_names(ms, ko)
+        t(ms == [{"tk": "000001.KS", "nm": "이름1", "en": "One Co."}, {"tk": "000009.KQ", "nm": "Nine Co."}],
+          "한글로 바꾸고 영문은 en 에 남긴다(두 번 돌려도 같다)")
+
     print("\n✅ 전부 통과" if ok[0] else "\n❌ 실패")
     return 0 if ok[0] else 1
 
@@ -518,6 +639,8 @@ def probe(code: str) -> int:
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(selftest())
+    if "--names" in sys.argv:
+        sys.exit(apply_names())
     if "--probe" in sys.argv:
         i = sys.argv.index("--probe")
         sys.exit(probe(sys.argv[i + 1] if len(sys.argv) > i + 1 else "005930"))

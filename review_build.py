@@ -558,6 +558,14 @@ def main(argv=None):
     # 않은 구간을 '가격을 못 구한 종목' 으로 잘못 적게 된다.
     today = max(bench)
     out = build(args.market, prices, bench, snaps, today, args.limit)
+    if args.market == "kr":      # 예전 박제에는 영문 이름이 남아 있다
+        import naver
+        try:
+            known = json.loads(Path(naver.NAMES_KR).read_text(encoding="utf-8"))
+        except Exception:
+            known = {}
+        for p in (p for r in out["rows"] for p in r["picks"]):
+            p["nm"] = (known.get(p["tk"].split(".")[0]) or {}).get("nm") or p["nm"]
     p = Path(args.out or f"data/review-{args.market}.json")
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n",
