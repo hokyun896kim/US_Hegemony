@@ -2305,28 +2305,28 @@ function radarWhy(m){
 function radarRisk(m,raw){
  const r=[], rc=revClass(m), et=estTrend(m), fl=falling(m);
  const val=(m.pe!=null&&m.pe>0)?m.pe:((m.fpe!=null&&m.fpe>0)?m.fpe:null);
- if(et.k==='down') r.push([2,`추정치 하향 ${m.est30}%`,`실적은 좋은데 <b>추정치는 하향</b>(1개월 ${m.est30}%) — 가치함정 점검`]);
- if(earnSoon(m)) r.push([1,`실적 발표 D-${m.d_until}`,`<b>실적 D-${m.d_until}</b> — 발표 전에 들어가면 실적과 상관없이 크게 움직일 수 있어요`]);
- if(m.rs6!=null&&m.rs6<-35) r.push([4,`6개월 ${m.rs6}% 깊은 약세`,'6개월 −35% 이하 깊은 약세 — <b>매복인지 가치함정인지</b> DART로 꼭 확인하세요']);
- if(fl.g==='C') r.push([5,`3개월 ${m.rs3}%, 아직 하락 중`,`3개월 ${m.rs3}% — <b>아직 떨어지고 있어요</b>`]);
- if(val!=null&&val>40) r.push([6,`PER ${val.toFixed(0)}, 비싸요`,`PER ${val.toFixed(0)} — 이익에 비해 비싸요`]);
- if(rc.turning) r.push(m.q_rev<m.rev?[3,'매출이 꺾이는 중',`<b>${rc.turning}</b>`]:[9,'매출이 돌아서는 중',`<b>${rc.turning}</b>`]);
- if(rc.k==='shrink') r.push([3,'매출이 줄어요(비용절감형)',`<b>${rc.t}</b> — 줄일 비용에는 한계가 있어요`]);
- else if(rc.k==='slow') r.push([6,`매출 성장 약함(+${rc.r}%)`,`매출 +${rc.r}% — 성장이 미미해서 헤게모니라기엔 약해요`]);
- if(hugeSpread(m)) r.push([7,'스프레드 과대, 착시 주의','스프레드가 비정상적으로 커요. 산수 착시일 수 있어요']);
- if(m.gaplvl==='H') r.push([8,`갭위험 ${m.gap}%`,`갭위험 ${m.gap}% — 실적 전후로 크게 움직여요`]);
+ if(et.k==='down') r.push([2,`추정치 하향 ${m.est30}%`,`실적은 좋은데 <b>추정치는 하향</b>(1개월 ${m.est30}%) — 가치함정 점검`,'est']);
+ if(earnSoon(m)) r.push([1,`실적 발표 D-${m.d_until}`,`<b>실적 D-${m.d_until}</b> — 발표 전에 들어가면 실적과 상관없이 크게 움직일 수 있어요`,'earn']);
+ if(m.rs6!=null&&m.rs6<-35) r.push([4,`6개월 ${m.rs6}% 깊은 약세`,'6개월 −35% 이하 깊은 약세 — <b>매복인지 가치함정인지</b> DART로 꼭 확인하세요','deep']);
+ if(fl.g==='C') r.push([5,`3개월 ${m.rs3}%, 아직 하락 중`,`3개월 ${m.rs3}% — <b>아직 떨어지고 있어요</b>`,'fall']);
+ if(val!=null&&val>40) r.push([6,`PER ${val.toFixed(0)}, 비싸요`,`PER ${val.toFixed(0)} — 이익에 비해 비싸요`,'per']);
+ if(rc.turning) r.push(m.q_rev<m.rev?[3,'매출이 꺾이는 중',`<b>${rc.turning}</b>`,'turndown']:[9,'매출이 돌아서는 중',`<b>${rc.turning}</b>`,'turnup']);
+ if(rc.k==='shrink') r.push([3,'매출이 줄어요(비용절감형)',`<b>${rc.t}</b> — 줄일 비용에는 한계가 있어요`,'shrink']);
+ else if(rc.k==='slow') r.push([6,`매출 성장 약함(+${rc.r}%)`,`매출 +${rc.r}% — 성장이 미미해서 헤게모니라기엔 약해요`,'slow']);
+ if(hugeSpread(m)) r.push([7,'스프레드 과대, 착시 주의','스프레드가 비정상적으로 커요. 산수 착시일 수 있어요','huge']);
+ if(m.gaplvl==='H') r.push([8,`갭위험 ${m.gap}%`,`갭위험 ${m.gap}% — 실적 전후로 크게 움직여요`,'gap']);
  const tc=ttmConflict(m);
- if(tc) r.push([0,'후보 진입 금지(TTM 충돌)',`⛔ <b>${tc.t}</b> — 후보 진입 금지`]);
+ if(tc) r.push([0,'후보 진입 금지(TTM 충돌)',`⛔ <b>${tc.t}</b> — 후보 진입 금지`,'conflict']);
  const stl=staleness(m);
- if(stl.s==='due')     r.push([1,'실적 발표 임박',`⏳ ${stl.t} — 발표 뒤 숫자가 바뀔 수 있어요`]);
- if(stl.s==='unknown') r.push([4,'분기 시점 미확인','분기 시점 미확인 — 최근 실적이 반영됐는지 확인 필요']);
+ if(stl.s==='due')     r.push([1,'실적 발표 임박',`⏳ ${stl.t} — 발표 뒤 숫자가 바뀔 수 있어요`,'due']);
+ if(stl.s==='unknown') r.push([4,'분기 시점 미확인','분기 시점 미확인 — 최근 실적이 반영됐는지 확인 필요','unknown']);
  // 잠정으로 최신 분기를 메운 종목. 덕분에 남들보다 2~4주 먼저 보는 대신,
  // 확정 보고서에서 숫자가 바뀔 수 있다는 걸 결격 항목에 같이 적는다.
- if(isPrelim(m)) r.push([8,'잠정실적 기준',`${m.q_end} 분기는 <b>잠정실적</b>이에요. 확정 보고서에서 바뀔 수 있어요`]);
+ if(isPrelim(m)) r.push([8,'잠정실적 기준',`${m.q_end} 분기는 <b>잠정실적</b>이에요. 확정 보고서에서 바뀔 수 있어요`,'prelim']);
  // 이번 회차에 실적을 새로 못 받은 종목. 가격은 최신인데 실적층만 지난 회차라
  // 두 날짜가 한 카드에 섞인다 — 그 사실을 종목마다 적는다.
- if(m.f_as_of&&D.updated&&m.f_as_of!==D.updated) r.push([5,`실적이 ${m.f_as_of} 기준`,`실적은 <b>${m.f_as_of}</b> 기준이에요. 이번에 새로 받지 못했어요(가격은 최신)`]);
- if(m.q_approx) r.push([10,'분기TTM은 근사치','분기TTM은 근사치']);
+ if(m.f_as_of&&D.updated&&m.f_as_of!==D.updated) r.push([5,`실적이 ${m.f_as_of} 기준`,`실적은 <b>${m.f_as_of}</b> 기준이에요. 이번에 새로 받지 못했어요(가격은 최신)`,'asof']);
+ if(m.q_approx) r.push([10,'분기TTM은 근사치','분기TTM은 근사치','approx']);
  if(raw) return r;
  return r.length ? r.map(x=>x[2]).join(' · ') : '뚜렷한 결격은 없어요. 그래도 1차 자료는 확인하세요';
 }
