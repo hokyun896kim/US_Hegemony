@@ -36,24 +36,24 @@ const OUTP = path.isAbsolute(OUT) ? OUT : path.join(root, OUT);
 
 // 탈락 사유를 사람 말로. 키는 화면의 accelCheck 가 돌려주는 why 그대로다.
 const WHY = {
-  gone:   '유니버스에서 사라졌어요 — 상장폐지·거래정지·편입 제외이거나, 이번 회차 수집에서 빠졌어요',
-  stale:  '발표된 실적이 아직 데이터에 안 들어왔어요 — 다음 회차에 돌아올 수 있어요',
+  gone:   '조사 대상에서 사라졌어요 — 상장폐지·거래정지·편입 제외이거나, 이번 수집에서 빠졌어요',
+  stale:  '발표된 실적이 아직 데이터에 안 들어왔어요 — 다음번에 돌아올 수 있어요',
   ttmconflict: 'TTM과 최신 분기의 방향이 부딪쳐요 — 그 숫자로는 판정을 믿을 수 없어요',
   noaccel: '가속이 0 이하로 꺾였어요 — 최근 흐름이 연간 평균보다 강하지 않아요',
   shrink: '매출이 역성장으로 돌아섰어요 — 비용절감으로 만든 이익(축소형)이라 헤게모니가 아니에요',
-  weak:   '스프레드가 문턱 아래로 내려갔어요',
+  weak:   '스프레드가 기준 아래로 내려갔어요',
   base:   '기저효과로 걸러졌어요 — 작년 이익이 바닥이라 비율만 크게 튄 것으로 봐요',
   na:     '가속·분기 데이터가 비어서 판정할 수 없어요',
   priced: '주가가 움직여서 저반영이 아니게 됐어요',
   // ① 깨어나는 레버리지(2026-09-23 재설계)의 탈락 사유
   noear:  '실적 반응을 낼 수 없어요 — 발표일이 없거나, 새 분기 발표 직후라 아직 재는 중이에요',
-  thin:   '판정할 수 있는 종목이 너무 적어서 이번 회차는 목록을 내지 않았어요',
+  thin:   '판정할 수 있는 종목이 너무 적어서 이번에는 목록을 내지 않았어요',
   spread_own: '새 분기 스프레드가 약해져서 상위 40% 밖으로 나갔어요',
-  spread_bar: '스프레드는 그대로인데, 다른 종목이 올라와서 상위 40% 문턱이 올라갔어요',
+  spread_bar: '스프레드는 그대로인데, 다른 종목이 올라와서 상위 40% 기준이 올라갔어요',
   react_own:  '새 분기 발표 때 시장 반응이 약했어요',
-  react_bar:  '반응은 그대로인데, 다른 종목 반응이 더 커져서 상위⅓ 문턱이 올라갔어요',
+  react_bar:  '반응은 그대로인데, 다른 종목 반응이 더 커져서 상위⅓ 기준이 올라갔어요',
   noscore: '점수가 0 이하로 내려갔어요',
-  rank:   '조건은 그대로인데 순위가 밀렸어요',
+  rank:   '점수 5위 안에 못 들었어요',   // '조건은 그대로' 라 적지 않는다 — 자기 점수가 내려 밀린 경우도 있다
   unknown: '조건은 그대로인데 목록에 없어요 — 이유를 찾지 못했어요',
 };
 // 뜻이 정반대인 것들을 가른다. 뭉뚱그리면 화면이 쓸모없어진다.
@@ -151,7 +151,7 @@ for (const key of ['top5', 'radar']) {
     const k = why(tk, key);
     const m = TK[tk];
     let t = WHY[k];
-    if (k === 'rank' && cut != null) t += ` — 이번 회차 5위는 ${cut}점이에요`;
+    if (k === 'rank' && cut != null) t += `. 이번 5위는 ${cut}점이에요`;
     rec[key].out.push({ tk, nm: x.nm, sec: x.sec, was: x.pts, now: ptsOf(tk),
       why: k, t,
       // 화면이 '늦었다'·'깨졌다'·'밀렸다'를 다른 색으로 그릴 수 있게 종류를 함께 준다
@@ -184,9 +184,9 @@ if (rec.wake) {
     else k = 'unknown';
     let t = WHY[k];
     if (k === 'react_own') t += ` (${x.ear} → ${earOf(m)}%p)`;
-    if (k === 'react_bar') t += ` (문턱 ${L.tHi}%p)`;
+    if (k === 'react_bar') t += ` (기준 ${L.tHi}%p)`;
     if (k === 'spread_own') t += ` (${x.q_spread} → ${m.q_spread}p)`;
-    if (k === 'spread_bar') t += ` (문턱 ${L.tSp}p)`;
+    if (k === 'spread_bar') t += ` (기준 ${L.tSp}p)`;
     rec.wake.out.push({ tk, nm: x.nm, sec: x.sec, was: x.ear, now: m ? earOf(m) : null, u: '%p',
       why: k, t,
       kind: TEMPORARY.has(k) ? 'data' : NEUTRAL.has(k) ? 'rank' : 'broken' });

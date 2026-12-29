@@ -107,7 +107,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   t(/종목끼리의 순위/.test(pan().textContent), '중앙값이 멀리 가 있으면 "순위로 가른다" 는 안내를 띄운다');
   t(/대비로는 앞섰지만 다른 종목들보다 반응이 약했어요/.test(pan().textContent), `② 근거에 "${bench} 대비로는 앞섰지만 … 약했다" 라고 적는다`);
   t(!/시장이 반응하지 않았다/.test(pan().textContent), '"시장이 반응하지 않았다" 는 더 이상 쓰지 않는다');
-  const subs = [...pan().querySelectorAll('.rc-m sub')].map(x => x.textContent).filter(x => /위 \d+%$/.test(x));
+  const subs = [...pan().querySelectorAll('.rc-k sub')].map(x => x.textContent).filter(x => /위 \d+%$/.test(x));
   t(subs.some(x => x.startsWith('하위')) && subs.some(x => x.startsWith('상위')), `카드마다 순위 꼬리표 (${subs.slice(0, 3).join(', ')} …)`);
   // 중앙값이 벤치마크 근처면 안내는 잡음이다
   E(`D=${JSON.stringify(synth(REAL, ms => ms.map(m => ({ ...m, ear: m.ear - 9.5 }))))}; renderRadar()`);
@@ -326,6 +326,17 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     t(/우위는 작아요/.test(shown(P.querySelector('.radar-sub'))) && !!P.querySelector('.radar-sub details.more'),
       "맨 위 안내 — 접어도 '우위는 작아요' 는 보인다");
     t(!!flipN && /수익률 효과는 검증되지 않았어요/.test(shown(flipN)), "흑자전환 안내 — 접어도 '검증되지 않았어요' 는 보인다");
+    // 접힌 카드 — 가장 급한 조심할 점 하나와 '남은 개수'. 개수가 없으면 하나뿐인 것처럼 읽힌다.
+    const cards = [...P.querySelectorAll('.rc')], bad = cards.filter(c => {
+      const m = w.eval('TKINDEX')[c.querySelector('.rc-tk').textContent], r = E('radarRisk')(m, true);
+      const top = r.length ? Math.min(...r.map(x => x[0])) : null, sm = c.querySelector('.rc-d>summary');
+      return !sm || c.querySelectorAll('.rc-k>div').length !== 3
+        || (r.length ? !r.some(x => x[0] === top && x[1] === sm.querySelector('.rt').textContent) : !/결격 없음/.test(sm.textContent))
+        || (r.length > 1 && !sm.textContent.includes(`외 ${r.length - 1}개`))
+        || !r.every(x => c.querySelector('.rc-l.risk').innerHTML.includes(x[2].replace(/&/g, '&amp;'))); });
+    t(cards.length > 0 && !bad.length, `카드 — 숫자 셋 · 가장 급한 조심 하나 + 남은 개수 · 펼치면 전부 (${cards.length - bad.length}/${cards.length})`);
+    const R = E('radarRisk'), conf = { q_rev: 10, rev: 10 };
+    t(R(conf, true).every(x => x.length === 3 && typeof x[0] === 'number' && x[1] && x[2]), '조심 항목은 [순서, 한 줄, 전체 문장]');
     t(!!P.querySelector('details.radar-crit .radar-gate'), '분위 기준값은 "이번 회차 기준값 보기" 안에 있다');
   }
   const wk = L.wake[0].tk;
@@ -356,6 +367,8 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   t(!C.includes('늦습니다'), "'시장이 깨어남 = 늦었다' 는 옛 해석이 남지 않는다");
   E(`CHANGES.wake={in:[{tk:'M40',nm:'x',ear:22}],out:[{tk:'M59',nm:'y',was:33,now:5,u:'%p',why:'react_own',t:'새 분기 발표 때 시장 반응이 약했어요',kind:'broken'}]}; renderChanges()`);
   const C2 = w.document.getElementById('changePanel').textContent;
+  t(/9월 15일.*9월 22일.*비교했어요/.test(C2) && /팔라는 뜻도 아니에요/.test(C2), '주간 변화 — 무엇을 비교했는지, 매매 신호가 아님을 먼저 말한다');
+  t(!/논제|회차|문턱/.test(C2), '주간 변화 — 설계 용어를 쓰지 않는다');
   t(C2.includes('반응 +22%p') && C2.includes('33 → 5%p'), '주간 변화 — 반응 값을 %p 로 적는다(점수가 아니다)');
 
   // 복기 — 목록별 성적표
