@@ -127,6 +127,12 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   // 2026-09-23 빌드부터 ear 를 갖고 있으므로 직접 지워서 그 상태를 만든다.
   E(`D=${JSON.stringify(synth(REAL, ms => ms.map(m => ({ ...m, ear: null, ear_to: null }))))}; renderRadar()`);
   t(/실적 반응 데이터가 아직 없어요/.test(w.document.getElementById('radarPanel').textContent), '실적 반응이 없으면 첫 갱신부터 찬다고 안내');
+  if (page === 'us.html') {
+    // SEC 가 막힌 회차의 발표일은 야후에서 온다 — 출처를 숨기지 않는다(refresh_prices.py)
+    const R = o => E(`relTxt(${JSON.stringify({ ear: 5, ear_rel: '2026-11-03', ear_src: '야후', ...o })})`);
+    t(R({}) === '11월 3일 발표 (야후 기준)' && R({ ear_src: 'SEC' }) === '11월 3일 발표' && R({ ear: null }) === '' && R({ ear_rel: null }) === '',
+      `발표일과 출처를 적는다 — 야후면 밝히고, 반응이 없으면 적지 않는다 (${R({})})`);
+  }
   E('D=window.__D; renderRadar()');
   // 숫자를 못 믿는 종목은 뺀다(백테스트에는 이런 종목이 없었다)
   E(`window.__st=staleness; staleness=m=>m.tk==='M59'?{s:'stale',t:''}:window.__st(m)`);
@@ -341,17 +347,36 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     t(/우위는 작아요/.test(shown(P.querySelector('.radar-sub'))) && !!P.querySelector('.radar-sub details.more'),
       "맨 위 안내 — 접어도 '우위는 작아요' 는 보인다");
     t(!!flipN && /수익률 효과는 검증되지 않았어요/.test(shown(flipN)), "흑자전환 안내 — 접어도 '검증되지 않았어요' 는 보인다");
-    // 접힌 카드 — 가장 급한 조심할 점 하나와 '남은 개수'. 개수가 없으면 하나뿐인 것처럼 읽힌다.
+    // 접힌 카드 — 좋은 점 한 줄 + 가장 무거운 조심할 점 하나와 '남은 개수'. 개수가 없으면 하나뿐인 것처럼 읽힌다.
+    const LVN = { stop: '사기 전 확인', watch: '지켜볼 것' };
     const cards = [...P.querySelectorAll('.rc')], bad = cards.filter(c => {
-      const m = w.eval('TKINDEX')[c.querySelector('.rc-tk').textContent], r = E('radarRisk')(m, true);
-      const top = r.length ? Math.min(...r.map(x => x[0])) : null, sm = c.querySelector('.rc-d>summary');
+      const m = w.eval('TKINDEX')[c.querySelector('.rc-tk').textContent], r = E('radarRisk')(m, true), g = E('cautions')(m);
+      const n = g.stop.length + g.watch.length + g.ref.length, lv = g.stop.length ? 'stop' : g.watch.length ? 'watch' : 'ref';
+      const sm = c.querySelector('.rc-d>summary'), tx = sm && sm.textContent, body = c.querySelector('.rc-b').innerHTML;
       return !sm || c.querySelectorAll('.rc-k>div').length !== 3
-        || (r.length ? !r.some(x => x[0] === top && x[1] === sm.querySelector('.rt').textContent) : !/결격 없음/.test(sm.textContent))
-        || (r.length > 1 && !sm.textContent.includes(`외 ${r.length - 1}개`))
-        || !r.every(x => c.querySelector('.rc-l.risk').innerHTML.includes(x[2].replace(/&/g, '&amp;'))); });
-    t(cards.length > 0 && !bad.length, `카드 — 숫자 셋 · 가장 급한 조심 하나 + 남은 개수 · 펼치면 전부 (${cards.length - bad.length}/${cards.length})`);
+        || (LVN[lv] ? !(tx.includes(LVN[lv]) && tx.includes(g[lv][0][1]) && (n === 1 || tx.includes(`외 ${n - 1}개`)))
+                    : !(/큰 걸림돌 없음/.test(tx) && (!n || tx.includes(`참고 ${n}개`))))
+        || n !== r.filter(x => x[3] !== 'turnup').length
+        || ![...g.stop, ...g.watch, ...g.ref].every(x => body.includes(x[2].replace(/&/g, '&amp;')))
+        || !body.includes(`${E('CAUTION_EV').base}%`); });
+    t(cards.length > 0 && !bad.length, `카드 — 숫자 셋 · 가장 무거운 조심 하나 + 남은 개수 · 펼치면 전부 (${cards.length - bad.length}/${cards.length})`);
+    t(L.wake.every(m => { const g = E('goodPts')(m, 'wake'), h = E('leverCard')(m, 'wake'); return g.length && h.indexOf('좋은 점') > 0 && h.indexOf('좋은 점') < h.indexOf('<details'); }), '① 카드마다 좋은 점이 접힌 채로 보인다');
+    // 무게는 백테스트 판정에서 온다 — 문서의 판정·숫자와 화면이 갈라지면 안 된다
+    {
+      const doc = fs.readFileSync(path.join(ROOT, 'docs/backtest-caution.md'), 'utf8').split('# 결과')[1].split(page === 'us.html' ? '## 미국' : '## 한국')[1].split('\n## ')[0];
+      const EV = E('CAUTION_EV'), rows = [...doc.matchAll(/^\|.*`(\w+)` \|(.*)\|$/gm)].map(x => [x[1], ...x[2].split('|').map(y => y.trim())]);
+      const watch = rows.filter(r => /지켜볼 것/.test(r[7]));
+      t(rows.length === 8 && watch.length === Object.keys(EV.hit).length
+        && watch.every(r => EV.hit[r[0]] && `${EV.hit[r[0]][0]}%` === r[2] && `${EV.hit[r[0]][1]}%` === r[3])
+        && Object.entries(EV.mixed).every(([k, v]) => rows.some(r => r[0] === k && /참고/.test(r[7]) && r[2] === `${v[0]}%` && r[3] === `${v[1]}%`))
+        && +doc.match(/크게 뒤처진 비율 (\d+)%/)[1] === EV.base, `지켜볼 것 = 백테스트에서 더 나빴던 표시 (${watch.map(r => r[0]).join(', ')})`);
+      const T = E('CAUTION_ACT'), need = [...Object.keys(E('CAUTION_LV')), ...Object.keys(EV.hit)];
+      t(need.every(k => T[k]), '사기 전 확인·지켜볼 것에는 모두 할 일이 적혀 있다');
+      const up = E('cautions')({ rev: 1, q_rev: 20, q_spread: 5, spread: 5 });
+      t(![...up.stop, ...up.watch, ...up.ref].some(x => x[3] === 'turnup') && E('goodPts')({ rev: -3, q_rev: 2, spread: -1 }, 'wake').includes('매출이 돌아서는 중'), "'매출이 돌아서는 중' 은 조심이 아니라 좋은 점");
+    }
     const R = E('radarRisk'), conf = { q_rev: 10, rev: 10 };
-    t(R(conf, true).every(x => x.length === 3 && typeof x[0] === 'number' && x[1] && x[2]), '조심 항목은 [순서, 한 줄, 전체 문장]');
+    t(R(conf, true).every(x => x.length === 4 && typeof x[0] === 'number' && x[1] && x[2] && /^[a-z]+$/.test(x[3])), '조심 항목은 [순서, 한 줄, 전체 문장, 이름표]');
     t(!!P.querySelector('details.radar-crit .radar-gate'), '분위 기준값은 "이번 회차 기준값 보기" 안에 있다');
   }
   const wk = L.wake[0].tk;
