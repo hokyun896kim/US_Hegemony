@@ -408,6 +408,8 @@ div.chg-gt::after{display:none!important}
 .rc-sec:not(:last-child){flex-shrink:1;min-width:0}   /* '주목 산업 안' 배지가 같이 붙으면 산업 이름이 양보한다 */
 @media (max-width:360px){.rc-k.f b{font-size:12px;letter-spacing:-.03em}}
 .rc-k sub{font-size:11px;vertical-align:baseline;color:var(--t3)}
+.rc-w{font-size:13px;line-height:1.5;color:var(--t3);margin-top:4px}.rc-w b{color:var(--t2);font-weight:700}
+.wt-h{display:block;margin-bottom:8px}.wt .rc-k{grid-template-columns:1fr 1.15fr 1fr;margin-bottom:8px}
 .rc-k b.sp{color:var(--up)}.rc-k b.sn{color:var(--dn)}
 /* 접힌 줄 — 가장 급한 조심할 점 하나 + 남은 개수 */
 .rc-d{cursor:default}
@@ -1277,6 +1279,9 @@ let FOCUS_TK=new Set();  // 주목 산업 구성 종목 — ① 카드의 '주�
 const revFmt=v=>v==null?'—':v>=1e9?'$'+(v/1e9).toFixed(1)+'B':'$'+Math.round(v/1e6).toLocaleString()+'M';
 // 주목 산업·주도기업 근거 문구 — docs/backtest-leaders.md 판정 규칙대로(시장마다 결과가 다르다)
 const IND_EVID={
+ // 제대로 깨어나기까지 걸린 기간 — docs/backtest-wake-time.md(미국 2010~25년 출발 1,393건). hit·base·back 은 %, med 는 개월.
+ // 비교(base) 없이 hit 만 보이면 우위처럼 읽힌다 — 셋을 늘 함께 적고, 종목별 예상 날짜는 적지 않는다(표시 규칙 1·3).
+ time:{hit:33, med:6, base:32, back:35},
  // ① 근거 — docs/backtest-lever-oos.md 판정 규칙 2(한국 표본 밖에서 ① − ② 재현 안 됨, ① − 평균은 통과)
  wake:'과거 미국 데이터(2010~26)에서 이 칸은 반응이 약했던 ② 칸보다 이후 6개월이 <b>약 +2p</b> 높았어요(앞뒤 기간 모두). 한국에서는 평균보다 약 +0.9p 나은 정도였고, ② 대비 우위는 가설을 세울 때 안 본 기간에서 재현되지 않았어요. 우위는 작아요.',
  tag:'근거 약함 · 미국 6개월 +0.2p',
@@ -2559,6 +2564,20 @@ function leverWhy(m, kind){
  if(et.k==='up') w.push(et.t);
  return w.join(' · ');
 }
+// 실적 반응 구간이 끝난 지 얼마나 됐나 — 사실만 적는다. 언제 깨어날지는 종목별로 말할 수 없다.
+function wakeAge(m){
+ const d=Math.floor((Date.parse(D.updated)-Date.parse(m.ear_to))/864e5);
+ if(!isFinite(d)||d<0) return '';
+ return d<30?`${d}일째`:`약 ${Math.round(d/30.4)}개월째`;
+}
+// 과거에 제대로 깨어나기까지 걸린 기간. ① 목록 위에 한 번만 적는다.
+function wakeTimeNote(wake){
+ const T=IND_EVID.time, gap=T.hit-T.base;
+ const mid=wake.filter(m=>wakeAge(m)).sort((a,b)=>a.ear_to<b.ear_to?-1:1), now=mid.length?wakeAge(mid[mid.length>>1]):'';
+ return `<div class="radar-note wt"><b class="wt-h">제대로 깨어나기까지 얼마나 걸릴까요?</b>
+  <div class="rc-k"><div>1년 안에 깨어남<b>${T.hit}%</b></div><div>깨어난 종목의 절반<b>${T.med}개월 안</b></div><div>①이 아닌 종목<b>${T.base}%</b></div></div>
+  ${now?`지금 ① 종목은 실적 반응이 끝나고 <b>${now}</b>예요(가운데 종목 기준). `:''}${BENCH_NM}를 20%p 넘게 앞서면 '제대로 깨어났다'고 봤어요. ①이 아닌 종목도 ${T.base}%는 그랬으니 <b>${gap<=2?'①이라서 더 잘 깨어난 건 거의 없어요':'①의 우위는 크지 않아요'}</b>. 깨어난 종목의 ${T.back}%는 1년째에 다시 20%p 아래로 내려와 있었어요.${foldMore('과거에 ①에 새로 든 종목을 1년씩 따라가며 월말 종가로 센 값이에요. 특정 종목이 언제 깨어날지는 이 숫자로 알 수 없어요. 상장폐지된 종목이 빠져 있어 실제보다 조금 좋게 나왔을 수 있어요.')}</div>`;
+}
 function leverCard(m, kind){
  const e=earOf(m), f=kind==='flip'?flipOf(m):null, r=revClass(m);
  const pct=v=>v==null?'—':(v>0?'+':'')+v;
@@ -2576,7 +2595,7 @@ function leverCard(m, kind){
    <span>RS6M <b class="${sg(m.rs6)}">${m.rs6==null?'—':pct(m.rs6)+'%'}</b></span>
    <span>PER <b>${peShow(m)}</b></span>
   </div>
-  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>`)}
+  <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>${kind==='wake'&&wakeAge(m)?`<div class="rc-w">실적 반응이 끝나고 <b>${wakeAge(m)}</b></div>`:''}`)}
  </div>`;
 }
 function renderRadar(){
@@ -2696,6 +2715,7 @@ function renderRadar(){
   ${Math.abs(L.med)>=LEVER.SHIFT?`<div class="radar-note">이번 회차는 비교 종목의 절반이 ${BENCH_NM}보다 <b>${fx(L.med)}%p 이상</b> ${L.med>0?'앞섰어요':'뒤졌어요'}. 그래서 ①·②는 절대값이 아니라 <b>종목끼리의 순위</b>(상·하위⅓)로 나눠요.${foldMore(`지수가 소수 대형주에 끌려 움직였다는 뜻이에요. ②에 ${BENCH_NM} 대비 ${L.med>0?'+':'−'}가 찍혀 있어도 <b>"다른 종목들보다 덜 반응했다"</b>는 뜻이에요.`)}</div>`:''}
   <div class="radar-sec">${LEVER_KIND.wake.t} — ${LEVER_KIND.wake.d}</div>
   <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake}${foldMore(`재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.`)}</div>
+  ${wakeTimeNote(L.wake)}
   ${L.wake.length ? L.wake.slice(0,LEVER.CAP).map(m=>leverCard(m,'wake')).join('')+more(L.wake,'wake')
     : `<div class="radar-empty">이번 회차에는 해당 종목이 없어요.</div>`}
 

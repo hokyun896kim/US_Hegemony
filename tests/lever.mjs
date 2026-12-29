@@ -323,6 +323,21 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     const wakeNote = notes.find(x => /예상 밖이었다/.test(x.textContent)), flipN = notes.find(x => /스프레드를 계산할 수 없어/.test(x.textContent));
     t(!!wakeNote && !!wakeNote.querySelector('details.more') && shown(wakeNote).includes(WK.replace(/<[^>]+>/g, '')),
       '① 안내 — 접어도 근거와 그 한계(IND_EVID.wake)는 펼치지 않고 보인다');
+    // 깨어나기까지 걸린 기간(docs/backtest-wake-time.md 표시 규칙 1·3) — 비율·기간·비교를 늘 함께 보이고,
+    // 카드에는 지난 시간만 적는다. 비교가 접히면 우위처럼 읽힌다.
+    const WT = w.eval('IND_EVID.time'), wtN = P.querySelector('.radar-note.wt'), wtS = wtN ? shown(wtN) : '';
+    t([`${WT.hit}%`, `${WT.med}개월 안`, `${WT.base}%`, `${WT.back}%`].every(x => wtS.includes(x)),
+      `① 걸린 기간 — 비율·기간·비교·되돌림이 접히지 않고 보인다 (${JSON.stringify(WT)})`);
+    const doc = fs.readFileSync(path.join(ROOT, 'docs/backtest-wake-time.md'), 'utf8').split('# 결과')[1]
+      .split('## ').find(x => x.startsWith(bench === '코스피' ? '한국' : '미국'));
+    const cell = k => doc.split('\n').find(l => l.includes(k)).split('|').map(x => x.replace(/[*%]|개월/g, '').trim());
+    const a = cell('① 새로 든 종목'), b = cell('비교 — ①');
+    t(+a[5] === WT.hit && +a[6] === WT.med && +a[7] === WT.back && +b[5] === WT.base, '화면 숫자가 백테스트 문서와 같다');
+    t(L.wake.length > 0 && L.wake.every(m => /class="rc-w"/.test(w.eval('leverCard')(m, 'wake')) === !!m.ear_to)
+      && L.doubt.every(m => !/class="rc-w"/.test(w.eval('leverCard')(m, 'doubt'))), '지난 시간은 ① 카드에만 적는다');
+    t(!P.querySelector('.rc > .rc-w') && /지금 ① 종목은 실적 반응이 끝나고/.test(wtS), '같은 말을 카드마다 되풀이하지 않는다 — 안내에 한 번, 종목별 값은 펼친 쪽에');
+    t(w.eval(`(()=>{const o=D.updated;D.updated='2026-12-28';const r=[['2026-12-10'],['2026-11-13'],[null],['2027-01-05']]
+      .map(([x])=>wakeAge({ear_to:x}));D.updated=o;return r.join('|')})()`) === '18일째|약 1개월째||', '지난 시간 계산 — 날짜가 없거나 미래면 비운다');
     t(/우위는 작아요/.test(shown(P.querySelector('.radar-sub'))) && !!P.querySelector('.radar-sub details.more'),
       "맨 위 안내 — 접어도 '우위는 작아요' 는 보인다");
     t(!!flipN && /수익률 효과는 검증되지 않았어요/.test(shown(flipN)), "흑자전환 안내 — 접어도 '검증되지 않았어요' 는 보인다");
