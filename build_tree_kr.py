@@ -1481,8 +1481,8 @@ def selftest():
             return _L()
 
     annual = FakeDF({
-        "Total Revenue": {"2025": 1000e8, "2024": 1000e8},
-        "Operating Income": {"2025": 300e8, "2024": 200e8},
+        "Total Revenue": {"2025-12-31": 1000e8, "2024-12-31": 1000e8},
+        "Operating Income": {"2025-12-31": 300e8, "2024-12-31": 200e8},
     })
     rev, op = annual_yoy(annual)
     check(rev == 0 and op == 50, f"연간 YoY (rev={rev}, op={op})")
@@ -1510,6 +1510,12 @@ def selftest():
     check(note5 == "정상",
           "근사 모드를 q_note 이상으로 찍지 않음(기저효과 패널티 오작동 방지)")
     check(qend5 == "2026-06-30", f"근사 모드에서도 q_end 기록 (실제 {qend5})")
+    # 연간 보고서가 막 나온 때 — TTM 이 곧 그 해 연간이라 그 전 해와 비교해야 한다
+    fy = FakeDF({"Total Revenue": {"2026-06-30": 1040e8, "2025-06-30": 800e8},
+                 "Operating Income": {"2026-06-30": 300e8, "2025-06-30": 200e8}})
+    r_fy, o_fy, _, a_fy, _ = quarterly_ttm(q5, fy)
+    check(round(r_fy) == 30 and round(o_fy) == 50 and a_fy is False,
+          f"TTM 이 회계연도와 같으면 그 전 해와 비교 — 0% 로 나오지 않는다 ({r_fy:.0f}, {o_fy:.0f})")
 
     # 분기가 모자라 TTM 자체를 못 내면 q_end 도 없어야 한다 — 없는 걸 지어내지 않는다
     q3 = FakeDF({"Total Revenue": {c: 260e8 for c in QCOLS[5:]},
