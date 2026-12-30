@@ -123,7 +123,7 @@ def stats(eq, year=YEAR):
 
 
 def simulate(market, log=print):
-    res, pdict, bdict = BI.judge(market, log=log, start=T.START[market])
+    res, pdict, bdict = BI.judge(market, log=log, start=T.START[market], end=T.END[market])
     days, bench = map(list, zip(*sorted(bdict.items())))
     slow = T.sma(bench, T.SLOW)
     up = [a is not None and p > a for p, a in zip(bench, slow)]
@@ -187,6 +187,13 @@ def simulate(market, log=print):
     return {"days": days[s0:], "curves": curves, "picks": picks, "year": year}
 
 
+def since_top(curves, days, last=YEAR):
+    """지수가 최근 last 거래일 안에서 가장 높았던 날부터 끝까지 {전략: 수익률 %}, 그 날."""
+    ix = curves["지수"]
+    a = max(range(max(0, len(ix) - last), len(ix)), key=lambda i: ix[i])
+    return {k: (e[-1] / e[a] - 1) * 100 for k, e in curves.items()}, days[a]
+
+
 def halves(eq, year):
     h = len(eq) // 2
     return stats(eq[:h + 1], year), stats(eq[h:], year)
@@ -214,6 +221,9 @@ def report(got):
             nm = f"{k} {PLANS[k][0]}" if k in PLANS else ("코스피" if m == "kr" else "S&P 500") + " 그대로 보유"
             f = lambda s: f"{s[0]:+.1f}% / {s[1]:.0f}% ({s[3]:.2f})"   # noqa: E731
             L.append(f"| {nm} | {a[0][0]:+.1f}% | {a[0][1]:.0f}% | {a[0][2]:+.0f}% | {a[0][3]:.2f} | {f(a[1])} | {f(a[2])} | **{v}** |")
+        fall, top = since_top(x["curves"], x["days"])
+        L += ["", f"최근 1년 중 지수가 가장 높았던 {top} 부터 {x['days'][-1]} 까지 (판정 외)", "", "| 전략 | 수익률 |", "|---|---|"]
+        L += [f"| {k + ' ' + PLANS[k][0] if k in PLANS else '지수'} | {fall[k]:+.1f}% |" for k in (*PLANS, "지수")]
         L += ["", "① 에서 아무거나 N 종목을 사서 1년마다 갈아탈 때 (판정 외 · 300번)", "",
               "| 종목 수 | 연 수익률 가운데 | 운 나쁜 10% | 운 좋은 10% | 최대 낙폭 가운데 | 지수를 이긴 비율 |", "|---|---|---|---|---|---|"]
         for k, v in x["picks"].items():
@@ -249,6 +259,7 @@ def selftest():
     t(near(overlay([1, 1, 1], [0, 0, 0], 2), [1, 0.99, 0.99]), "비율이 바뀔 때만 한쪽 비용")
     s = stats([1.0] + [2.0] * 200 + [1.0] * 49 + [1.2])
     t(abs(s[0] - 20) < 1e-6 and abs(s[1] + 50) < 1e-9 and abs(s[2] - 20) < 1e-6, "연 수익률과 최대 낙폭")
+    t(since_top({"지수": [1, 9, 4, 5, 3], "P1": [1, 2, 3, 4, 1]}, list("abcde"), 3) == ({"지수": -40.0, "P1": -75.0}, "d"), "최근 꼭대기부터 잰다")
     a, b = (10, -10, 0, 1.0), (10, -20, 0, .5)
     t(verdict((a,) * 3, (b,) * 3, (a,), (b,)) == "더 낫다 ✅" and verdict((a, a, b), (b,) * 3, (a,), (b,)) == "—"
       and verdict((a,) * 3, (b,) * 3, (b,), (b,)) == "이 시장만", "반쪽 둘과 다른 시장까지 봐야 통과")

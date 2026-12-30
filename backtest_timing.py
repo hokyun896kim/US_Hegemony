@@ -19,6 +19,8 @@ import backtest_report as B
 DOC = "docs/backtest-timing.md"
 MARK = "<!-- RESULTS -->"
 START = {"kr": "2017-04-01", "us": None}
+# 마지막 목록. 실적 자료를 2026-09 하순까지 모았으므로 다음 분기 실적이 나오기 전 월말까지만 만든다
+END = {"kr": "2026-10-31", "us": "2026-09-30"}
 COST = {"kr": 0.5, "us": 0.2}
 FAST, SLOW, RUN = 60, 200, 5
 # 하루에 이보다 크게 튄 값은 시세가 잘못 이어진 것으로 본다(한국은 가격제한폭 ±30%). 묶음 비교에서만 뺀다
@@ -126,7 +128,7 @@ def groups(r):
 
 def collect(market, log=print):
     """({묶음: [(T, {규칙: (수익률, 샀나)})]}, {(묶음, 개월): [(T, 묶음 평균 − 판정 종목 평균)]}) — 기준은 열쇠 None."""
-    res, pdict, bdict = BI.judge(market, log=log, start=START[market])
+    res, pdict, bdict = BI.judge(market, log=log, start=START[market], end=END[market])
     ix, memo = Series(sorted(bdict.items())), {}
 
     def ser(tk):
