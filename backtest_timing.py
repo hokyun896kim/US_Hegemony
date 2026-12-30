@@ -21,6 +21,8 @@ MARK = "<!-- RESULTS -->"
 START = {"kr": "2017-04-01", "us": None}
 COST = {"kr": 0.5, "us": 0.2}
 FAST, SLOW, RUN = 60, 200, 5
+# 하루에 이보다 크게 튄 값은 시세가 잘못 이어진 것으로 본다(한국은 가격제한폭 ±30%). 묶음 비교에서만 뺀다
+JUMP = {"kr": (-0.32, 0.32), "us": (-0.75, 1.5)}
 QUIET = 10.0      # RS6M 이 이보다 낮으면 '아직 조용'
 # 묶음: (이름, 창 개월, 신호를 기다리는 거래일)
 SETS = {"all": ("① 전체 · 6개월", 6, 60), "quiet": ("조용한 ① · 12개월", 12, 120), "doubt": ("② · 12개월", 12, 120)}
@@ -55,6 +57,11 @@ class Series:
         self.p = [x[1] for x in ser]
         self.fast, self.slow = sma(self.p, FAST), sma(self.p, SLOW)
         self.under_fast, self.under_slow = below_run(self.p, self.fast), below_run(self.p, self.slow)
+
+    def broken(self, a, b, lim):
+        """(a, b] 사이에 말이 안 되는 하루 변동이 있나."""
+        i, j = bisect.bisect_right(self.d, a), bisect.bisect_right(self.d, b)
+        return any(not lim[0] <= self.p[k] / self.p[k - 1] - 1 <= lim[1] for k in range(max(i, 1), j))
 
     def at(self, day):
         """그 날이나 그 앞 마지막 거래일의 자리. 없으면 -1."""
@@ -142,7 +149,8 @@ def collect(market, log=print):
             end = B.add_months(t, months)
             avg = {}
             for k in ("quiet", "moved", "doubt", "pool"):
-                v = [x[0] for x in (trade(ser(tk), ix, t, end, None, COST[market]) for tk in g[k]) if x]
+                v = [x[0] for x in (trade(ser(tk), ix, t, end, None, COST[market]) for tk in g[k]
+                                 if not ser(tk).broken(t, B.add_months(end, 1), JUMP[market])) if x]
                 avg[k] = st.mean(v) if len(v) >= MIN_N else None
             for k in ("quiet", "moved", "doubt"):
                 if avg[k] is not None and avg["pool"] is not None:
@@ -202,6 +210,7 @@ def report(market, key, rows, me, other):
 
 def own_report(own):
     L = ["## 묶음 자체의 성적 — 그 달 판정 종목 전체를 산 것과의 차이(판정 외)", "",
+         "하루에 말이 안 되게 튄 시세(한국 ±32% · 미국 −75%/+150% 밖)가 창에 든 종목은 뺐다.", "",
          "| 시장 | 묶음 | 창 | 평균 차이 | 앞 반쪽 | 뒤 반쪽 | 나은 달 | 달 수 |", "|---|---|---|---|---|---|---|---|"]
     names = {"quiet": "조용한 ①", "moved": "이미 움직인 ①", "doubt": "②"}
     for mk, o in own.items():
@@ -262,6 +271,9 @@ def selftest() -> int:
     t(verdict(s, {"avg": -2, "l": 1}) == "수익 — 한 시장에서만 · 손실 — 한 시장에서만", "다른 시장이 반대면 한 시장에서만")
     s = score([(a, o(b[None][0], b[None][0] - 2)) for a, b in rows], "S1")
     t(not s["gain_ok"] and not s["risk_ok"], "더 나쁘면 통과하지 않는다")
+    j = mk(flat + [100, 140] + [140] * 50)
+    t(j.broken(day(249), day(260), JUMP["kr"]) and not j.broken(day(252), day(260), JUMP["kr"]) and not j.broken(day(249), day(260), JUMP["us"]),
+      "말이 안 되게 튄 날이 창에 있으면 잡는다")
     r = {"wakeD": [{"tk": "a", "rs6": 9.9}, {"tk": "b", "rs6": 10}, {"tk": "c", "rs6": None}], "doubtD": [{"tk": "d", "rs6": 50}]}
     g = groups(r)
     t((g["quiet"], g["moved"], g["doubt"], g["all"]) == (["a"], ["b"], ["d"], ["a", "b", "c"]), "조용한 쪽은 RS6M < +10% 만")
