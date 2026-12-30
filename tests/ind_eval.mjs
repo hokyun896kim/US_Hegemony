@@ -58,7 +58,8 @@ w.eval(`window.__indEval = function(){
   const F=new Set(indFocus().list.map(x=>x.s.sic));
   out.forEach(o=>{o.focus=F.has(o.sic);});
   return {n:L.n, wake:[...wake], ilJudged:IL.judged, inds:out, pool,
-          wakeD:L.wake.map(m=>({tk:m.tk, rs6:m.rs6, fh:m.from_high, risk:radarRisk(m,true).map(x=>x[3])}))};
+          wakeD:L.wake.map(m=>({tk:m.tk, rs6:m.rs6, fh:m.from_high, risk:radarRisk(m,true).map(x=>x[3])})),
+          doubtD:L.doubt.map(m=>({tk:m.tk, rs6:m.rs6}))};
 }`);
 
 const res = {};
