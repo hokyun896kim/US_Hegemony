@@ -33,7 +33,7 @@ RULES = {
     "M7": ("산업 나누기 + 확인할 것 적은 순 → 매출 큰 순", lambda m: (m["warn"], -(m["rev"] or 0))),
 }
 BASE, FALLBACK = "M0", "M7"
-SCREEN = "M3"      # 화면이 쓰는 조합. M7 이 한국에서 훨씬 나빠 결과를 본 뒤 바꿨다(문서의 결론 2)
+SCREEN = "M3"      # 2026-12-30 처음 화면에 쓴 조합(지금은 backtest_unwoken.py 의 K2). M7 이 한국에서 훨씬 나빠 결과를 본 뒤 바꿨다(문서의 결론 2)
 
 
 def spread_pick(xs, n=N, smax=SECTOR_MAX):
@@ -61,8 +61,9 @@ def pick(rule, xs, rng, n=N):
     return spread_pick(sorted(xs, key=key) if key else xs, n)
 
 
-def simulate(market, log=print, plans=None, draws=DRAWS):
-    """plans — {이름: (그 달 판정, 살 수 있나, 난수) → 종목들 또는 None}. None 을 돌려주면 다음 달까지 현금."""
+def simulate(market, log=print, plans=None, draws=DRAWS, screen=None):
+    """plans — {이름: (그 달 판정, 살 수 있나, 난수) → 종목들 또는 None}. None 을 돌려주면 다음 달까지 현금.
+    screen — 그 달 판정 → 화면이 쓰는 조합. 주면 화면 함수(mixPicks)가 낸 것과 매달 대조한다."""
     plans = plans or {r: lambda x, ok, rng, r=r: pick(r, ms, rng) if len(x["wakeD"]) >= T.MIN_N and (ms := [m for m in x["wakeD"] if ok(m)]) else None
                       for r in RULES}
     res, pdict, bdict = BI.judge(market, log=log, start=T.START[market], end=T.END[market])
@@ -86,10 +87,10 @@ def simulate(market, log=print, plans=None, draws=DRAWS):
     first = next(i for i, x in enumerate(g) if len(x) >= T.MIN_N)
     ts, buy, g = ts[first:], buy[first:], g[first:]
     out, same, seen = {}, 0, 0
-    for i, t in enumerate(ts):          # 화면 함수(mixPicks)와 같은 조합인가 — 값이 같은 종목은 목록 순서대로(섞지 않는다)
-        if res[t].get("mix") is not None:
+    for t in ts:
+        if screen and res[t].get("mix") is not None:
             seen += 1
-            same += [m["tk"] for m in spread_pick(sorted(res[t]["wakeD"], key=RULES[SCREEN][1]))] == res[t]["mix"]
+            same += [m["tk"] for m in screen(res[t])] == res[t]["mix"]
     for rule, plan in plans.items():
         rng, got = random.Random(7), []
         for d in range(draws):
@@ -135,7 +136,7 @@ def choose(S):
 
 def report(got):
     S = {m: {r: summary(v) for r, v in x["rules"].items()} for m, x in got.items()}
-    L = [f"정해 둔 규칙대로면 {choose(S)} · 화면에 쓰는 조합은 **{SCREEN} {RULES[SCREEN][0]}** (이유는 결론)", ""]
+    L = [f"정해 둔 규칙대로면 {choose(S)} · 처음 화면에 쓴 조합은 **{SCREEN} {RULES[SCREEN][0]}** (이유는 결론)", ""]
     for m, x in got.items():
         o = "us" if m == "kr" else "kr"
         L += [f"## {'한국' if m == 'kr' else '미국'} — {x['days'][0]} ~ {x['days'][1]}", "",
@@ -147,7 +148,7 @@ def report(got):
             L.append(f"| {r} {RULES[r][0]} | {s[0][0]:+.1f}% | {st.quantiles([z[0][0] for z in v], n=10)[0]:+.1f}% | {s[0][1]:.0f}% | "
                      f"{s[0][2]:.2f} | {f(s[1])} | {f(s[2])} | {100 * sum(z[0][0] > z[3] for z in v) / len(v):.0f}% | "
                      f"{st.mean(z[4] for z in v):.1f} | **{'기준' if r == BASE else verdict(s, S[m][BASE], S[o][r], S[o][BASE])}** |")
-        L += ["", f"화면 함수와 같은 조합이 나온 달: {x['match'][0]} / {x['match'][1]}", ""]
+        L.append("")
     return "\n".join(L)
 
 

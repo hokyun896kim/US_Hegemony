@@ -428,6 +428,10 @@ div.chg-gt::after{display:none!important}
 .rc-k sub{font-size:11px;vertical-align:baseline;color:var(--t3)}
 .rc-w{font-size:13px;line-height:1.5;color:var(--t3);margin-top:4px}.rc-w b{color:var(--t2);font-weight:700}
 .wt-h{display:block;margin-bottom:8px}.wt .rc-k{grid-template-columns:1fr 1.15fr 1fr;margin-bottom:8px}
+.fc{background:var(--tile);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.fc-h{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px}.fc-h span{display:block;font-size:13px;font-weight:400;color:var(--t3)}
+.fc-r{padding:10px 0;border-top:1px solid var(--hair);cursor:pointer}.fc-r .rc-r1{margin-bottom:2px}.fc-n{font-size:15px;font-weight:700;color:var(--t1);min-width:0}
+.fc-m{font-size:13px;line-height:1.5;color:var(--t2)}.fc-m b{color:var(--t1)}.fc-0{font-size:14px;color:var(--t3)}.fc .radar-more>summary{padding-bottom:0}
 .mix-t{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .mix-t th{font-size:12px;font-weight:600;color:var(--t3);line-height:1.35;vertical-align:bottom}
 .mix-t th,.mix-t td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--hair)}
@@ -1294,7 +1298,7 @@ document.getElementById('q').style.display='none';
 const TIPS={
  watch:{k:"기능 설명",t:"관심 종목",b:"<p>갖고 있거나 눈여겨보는 종목을 담아 두고, <b>산 뒤에 관리</b>하는 곳이에요.</p><p><b>신호등은 이렇게 읽어요.</b><br>🟢 가속 — 이익이 더 빨라지고 있어요. 계속 갖고 가는 쪽이에요.<br>🟡 유지 — 크게 빨라지지도, 꺾이지도 않았어요.<br>🔴 피크아웃 — 최근 분기(TTM)가 연간보다 약해졌어요. 이익 흐름이 꺾이는 중이라 익절·감량을 검토해 보세요.</p><p>담은 종목은 이 브라우저에 저장돼요(localStorage). 다시 열어도 그대로예요.</p><p><b>알아 두세요.</b> 야후가 한국 종목의 실적 발표 예정일을 잘 주지 않아요. 그래서 D-day는 약 3분의 1 종목에만 붙어요. 날짜가 없는 종목은 '임박' 경고도 뜨지 않으니, 확정일은 DART나 네이버 금융에서 직접 확인해 주세요.</p>"},
  alert:{k:"기능 설명",t:"지금 꼭 볼 종목",b:"<p>정보가 많으면 정작 봐야 할 게 묻혀요. 그래서 지금 뜬 신호(선취매 레이더 · TOP5 · 산업 레이더 · 관심 종목 피크아웃)를 <b>한데 모아</b>, 열자마자 볼 것만 최대 5개 올려요.</p><p><b>이 순서로 올라와요.</b><br>🔴 갖고 있는 종목의 익절 신호<br>🎯 여러 신호가 겹친 종목 — 가장 먼저 확인할 종목이에요<br>🆕 새로 뜬 선취매 후보<br>⏰ 실적 발표가 가까운 종목 — 발표 전후로 크게 움직일 수 있어요</p><p><b>확인</b>을 누르면 그 종목은 접혀요. 이미 본 걸 또 보며 헷갈리지 않게요. 새 데이터가 들어오면 확인 표시는 처음으로 돌아가요.</p><p><b>🆕 새로 뜬 후보</b>는 이 브라우저에서 지난번에 본 데이터와 비교해서 찾아요. 그래서 처음 열었을 땐 안 뜨고, 데이터가 한 번 바뀐 뒤부터 보여요.</p><p>볼 게 없으면 '조용한 게 정상'이라고 알려 드려요. 없는 신호를 지어내지 않아요.</p>"},
- radar:{k:"기능 설명",t:"선취매 레이더",b:"<p><b>이 순서로 보세요.</b> ① 깨어나는 레버리지를 먼저 보고, 주목 산업은 맨 아래에 접어 둔 관찰용이에요.</p><p>한국 과거 데이터에서 우위가 남은 목록은 ① 하나뿐이에요(평균보다 약 +0.9p). 그래서 ①을 위에 뒀어요. 실전 기록에서도 ①이 재현되지 않으면(2027-09에 판정) 산업 먼저로 되돌릴게요.</p><p><b>주목 산업</b>은 두 목록을 합친 거예요. <b>안 깨움</b>은 이익이 가속하고, 분기 스프레드 중앙값이 0보다 크고, RS6M 중앙값이 +10% 미만이고, 후보가 1개 이상인 산업이에요. <b>막 감지</b>는 분기 스프레드 중앙값이 상위 40%이면서 실적 반응 중앙값이 상위⅓인 산업이에요.</p><p><b>주목 산업은 근거가 약해요.</b> 한국 2022~26년에는 주목 산업이 +1.9p, 그 안의 ①이 ① 밖보다 +4.7p 나았어요. 그런데 가설을 세울 때 보지 않은 <b>2017~21년으로 다시 재 보니 재현되지 않았어요</b>(−1.5p · 0.0p). 그래서 최우선 후보 칸도 닫았어요.</p><p>산업 안에서 스프레드·반응·매출 중 어느 잣대로 1위를 골라도 산업 평균과 같았어요. <b>주도기업 후보의 순서도 검증된 순서가 아니에요.</b> 이 칸은 '어디부터 볼지' 정하는 출발점이에요. 산업 논제와 주도기업은 GPT 검증(1차 지표 · 가격결정력 · 사이클 위치)으로 세워 보세요.</p><p><b>두 신호를 겹쳐 봐요.</b> <b>스프레드</b>는 이익이 좋아졌는지, <b>실적 반응</b>은 그게 <b>시장에 뉴스였는지</b> 알려 줘요. 실적 반응은 분기 마지막 날 종가부터 발표일 +2거래일까지 벤치마크보다 얼마나 더 올랐는지예요.</p><p><b>① 깨어나는 레버리지</b> — 스프레드 상위 40%이면서 실적 반응 상위⅓인 종목이에요. 백테스트에서 비교 종목 평균보다 이후 6개월이 약 +0.9p 나았어요(한국 2017~26년, 가설을 세울 때 안 본 2017~21년에도 +0.8p). 다만 반응 하위⅓(②)보다 확실히 낫다는 건 한국 표본 밖에서 재현되지 않았어요(−1.1p). 미국은 약 +2p였어요. 여기서 반응은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 지수보다 뒤처진 종목도 많아요.</p><p><b>② 안 믿는 레버리지</b> — 스프레드는 상위인데 반응은 하위⅓인 종목이에요. 예전 레이더가 찾던 '시장이 안 깨운 종목'인데, 평균적으로 우위가 없었어요. 시장이 왜 안 믿는지 밝혀낼 때만 기회가 돼요.</p><p><b>상위·하위⅓은 순위로 나눠요.</b> 벤치마크보다 얼마나 올랐는지(절대값)가 아니라, 같은 회차에 판정한 종목끼리 줄 세운 순위예요(백테스트도 이렇게 쟀어요). 지수가 소수 대형주에 끌려간 주에는 ②여도 벤치마크 대비 +로 찍힐 수 있어요. 판정 근거는 카드에 적힌 <b>'상위/하위 N%'</b>예요.</p><p><b>흑자전환(관찰)</b> — 작년에 적자여서 스프레드를 계산할 수 없는 종목이에요. 수익률 효과는 아직 검증되지 않았어요.</p><p><b>왜 바꿨냐면요.</b> 예전 기준인 '주가가 아직 안 움직임'은 두 시장 모두 우위가 없었고, 미국에서는 오히려 불리했어요. 예전 목록은 맨 아래 <b>구 레이더</b>에 접어 두고, 몇 달 동안 나란히 기록해 비교해요.</p><p><b>한계도 있어요.</b> 차이가 작고(6개월 2~3p), 가설을 세운 과거 데이터로 잰 결과예요. 발표일을 모르거나 발표 직후면 실적 반응이 비어서 목록에서 빠져요.</p>"},
+ radar:{k:"기능 설명",t:"선취매 레이더",b:"<p><b>이 순서로 보세요.</b> 시장이 안 깨웠거나 막 감지한 산업과 종목(관찰용)을 훑고, 나눠 살 조합을 본 다음 ① 깨어나는 레버리지 전체 목록으로 내려가세요.</p><p>한국 과거 데이터에서 우위가 남은 목록은 ① 하나뿐이에요(평균보다 약 +0.9p). 그래서 ①을 위에 뒀어요. 실전 기록에서도 ①이 재현되지 않으면(2027-09에 판정) 산업 먼저로 되돌릴게요.</p><p><b>주목 산업</b>은 두 목록을 합친 거예요. <b>안 깨움</b>은 이익이 가속하고, 분기 스프레드 중앙값이 0보다 크고, RS6M 중앙값이 +10% 미만이고, 후보가 1개 이상인 산업이에요. <b>막 감지</b>는 분기 스프레드 중앙값이 상위 40%이면서 실적 반응 중앙값이 상위⅓인 산업이에요.</p><p><b>주목 산업은 근거가 약해요.</b> 한국 2022~26년에는 주목 산업이 +1.9p, 그 안의 ①이 ① 밖보다 +4.7p 나았어요. 그런데 가설을 세울 때 보지 않은 <b>2017~21년으로 다시 재 보니 재현되지 않았어요</b>(−1.5p · 0.0p). 그래서 최우선 후보 칸도 닫았어요.</p><p>산업 안에서 스프레드·반응·매출 중 어느 잣대로 1위를 골라도 산업 평균과 같았어요. <b>주도기업 후보의 순서도 검증된 순서가 아니에요.</b> 이 칸은 '어디부터 볼지' 정하는 출발점이에요. 산업 논제와 주도기업은 GPT 검증(1차 지표 · 가격결정력 · 사이클 위치)으로 세워 보세요.</p><p><b>두 신호를 겹쳐 봐요.</b> <b>스프레드</b>는 이익이 좋아졌는지, <b>실적 반응</b>은 그게 <b>시장에 뉴스였는지</b> 알려 줘요. 실적 반응은 분기 마지막 날 종가부터 발표일 +2거래일까지 벤치마크보다 얼마나 더 올랐는지예요.</p><p><b>① 깨어나는 레버리지</b> — 스프레드 상위 40%이면서 실적 반응 상위⅓인 종목이에요. 백테스트에서 비교 종목 평균보다 이후 6개월이 약 +0.9p 나았어요(한국 2017~26년, 가설을 세울 때 안 본 2017~21년에도 +0.8p). 다만 반응 하위⅓(②)보다 확실히 낫다는 건 한국 표본 밖에서 재현되지 않았어요(−1.1p). 미국은 약 +2p였어요. 여기서 반응은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 지수보다 뒤처진 종목도 많아요.</p><p><b>② 안 믿는 레버리지</b> — 스프레드는 상위인데 반응은 하위⅓인 종목이에요. 예전 레이더가 찾던 '시장이 안 깨운 종목'인데, 평균적으로 우위가 없었어요. 시장이 왜 안 믿는지 밝혀낼 때만 기회가 돼요.</p><p><b>상위·하위⅓은 순위로 나눠요.</b> 벤치마크보다 얼마나 올랐는지(절대값)가 아니라, 같은 회차에 판정한 종목끼리 줄 세운 순위예요(백테스트도 이렇게 쟀어요). 지수가 소수 대형주에 끌려간 주에는 ②여도 벤치마크 대비 +로 찍힐 수 있어요. 판정 근거는 카드에 적힌 <b>'상위/하위 N%'</b>예요.</p><p><b>흑자전환(관찰)</b> — 작년에 적자여서 스프레드를 계산할 수 없는 종목이에요. 수익률 효과는 아직 검증되지 않았어요.</p><p><b>왜 바꿨냐면요.</b> 예전 기준인 '주가가 아직 안 움직임'은 두 시장 모두 우위가 없었고, 미국에서는 오히려 불리했어요. 예전 목록은 맨 아래 <b>구 레이더</b>에 접어 두고, 몇 달 동안 나란히 기록해 비교해요.</p><p><b>한계도 있어요.</b> 차이가 작고(6개월 2~3p), 가설을 세운 과거 데이터로 잰 결과예요. 발표일을 모르거나 발표 직후면 실적 반응이 비어서 목록에서 빠져요.</p>"},
  top5:{k:"기능 설명",t:"매수 후보 TOP5",b:"<p>실적을 읽는 4단계(실적 → 가속 → 매복 → 밸류)를 그대로 점수로 바꿨어요.</p><p><b>점수는 네 가지로 매겨요(만점 75).</b><br>① 헤게모니 품질 50 — 분기TTM 스프레드, 가속, 매출이 함께 크는지, 실적 추정치 방향을 봐요. 분기가 꺾였으면(피크아웃) 절반으로 깎아요.<br>② 가격 미반영 5 — 6개월 상대강도(RS6M)가 낮을수록, 즉 시장이 아직 덜 알아볼수록 높아요.<br>③ 타이밍 10 — 주가 하락이 멈췄는지 봐요.<br>④ 밸류 10 — PER이 낮을수록 높아요. 싸다는 데엔 이유가 있을 수 있어서 10점까지만 줘요.</p><p>흑자전환·기저효과로 스프레드가 부풀어 보이면 점수의 35%만 인정하고, 갭이 10%를 넘으면 4점을 빼요.</p><p><b>점수가 높을수록</b> 실적이 탄탄하고, 최근 더 강해지는데, 시장은 아직 덜 알아본 종목이에요. 다만 출발 후보일 뿐이에요. 1차 자료로 꼭 확인하세요. 이 점수가 시장을 이긴다는 근거는 아직 없어요(맨 위 '먼저 알아두세요'를 봐 주세요).</p><p><b>레이더와는 이렇게 달라요.</b> 레이더는 선취매 전제조건(가속 &gt; 0 · 덜 반영 · 실적 반영 · TTM 검증)을 <b>모두 통과한 종목만</b> 보여 줘요. TOP5는 전제조건 없이 모든 종목을 점수로 줄 세워요. 그래서 서로 다른 종목이 나와요. TOP5의 각 줄에는 '선취매 권역'인지, 아니면 왜 아닌지(이미 절반 반영 · 가속 없음 등)가 적혀 있어요.</p><p><b>선취매가 목적이면 레이더를 먼저 보세요.</b> TOP5는 좋은 기업을 전부 줄 세워 관찰 목록을 만들 때 좋아요. 단, 실적이 아직 안 들어왔거나 TTM이 맞지 않는 종목은 TOP5에서도 빼요. 믿을 수 없는 숫자로 만든 점수라서요.</p>"},
  tree:{k:"탭 설명",t:"산업 트리",b:"<p>넓게 보고 좁혀 가는 순서 그대로예요. <b>대섹터 → 세부산업 → 종목</b> 순으로 들어가요.</p><p>대섹터 막대는 그 섹터에 속한 모든 종목의 헤게모니 스프레드 <b>중앙값</b>이에요. 파란 막대가 오른쪽으로 뻗으면 이익 레버리지가 붙는 섹터, 회색 막대가 왼쪽으로 뻗으면 마진이 눌리는 섹터예요.</p><p>대섹터를 누르면 세부산업이, 세부산업을 누르면 종목이 펼쳐져요.</p>"},
  flat:{k:"탭 설명",t:"세부산업 순위",b:"<p>대섹터 구분 없이 <b>세부산업 전체를 헤게모니 순으로</b> 한 줄로 세워요.</p><p>검색창에 '반도체', '방산', '005930'처럼 입력하면 바로 걸러져요. 지금 가장 뜨거운 세부산업이 어디인지 한눈에 보고 싶을 때 써 보세요.</p>"},
@@ -2354,8 +2358,8 @@ function radarRisk(m,raw){
 //   ref   참고        — 과거에 더 나쁘지 않았거나 잴 자료가 없다
 // hit: [붙은 쪽 %, 없는 쪽 %, 사례가 적은가] — 6개월 뒤 지수보다 20%p 넘게 뒤처진 비율. 시장마다 다르다.
 // mixed: 비율은 높았지만 시점별로는 한결같지 않아 판정 규칙에 걸린 것 — 참고로 두되 숫자를 숨기지 않는다.
-// 나눠 살 때의 과거 결과 — n·ix 는 docs/backtest-portfolio.md(종목 수 · 연 수익률 가운데 · 최대 낙폭 · 지수를 이긴 비율), d·big 은 docs/backtest-mix.md
-const MIX_EV={from:'2017년', n:[[1,2.6,-76,33],[5,12.3,-56,66],[10,13.6,-50,78],[20,13.9,-47,90]], ix:[8.8,-48], d:-0.1, nm:m=>m.nm,
+// 나눠 살 때의 과거 결과 — n·ix 는 docs/backtest-portfolio.md(종목 수 · 연 수익률 가운데 · 최대 낙폭 · 지수를 이긴 비율), d·only·big 은 docs/backtest-unwoken.md · backtest-mix.md
+const MIX_EV={from:'2017년', n:[[1,2.6,-76,33],[5,12.3,-56,66],[10,13.6,-50,78],[20,13.9,-47,90]], ix:[8.8,-48], d:2.4, only:5.3, nm:m=>m.nm,
  big:'매출이 큰 회사부터 담은 조합은 한국에서 연 4.8%로 크게 나빴어요.'};
 const CAUTION_EV={base:26, hit:{deep:[65,25,1],gap:[42,25]}, mixed:{fall:[39,24]}};
 const CAUTION_LV={conflict:'stop',unknown:'stop',earn:'watch',due:'watch',est:'watch'};
@@ -2693,50 +2697,61 @@ function wakeTimeNote(wake){
   <div class="rc-k"><div>1년 안에 깨어남<b>${T.hit}%</b></div><div>깨어난 종목의 절반<b>${T.med}개월 안</b></div><div>①이 아닌 종목<b>${T.base}%</b></div></div>
   ${now?`지금 ① 종목은 실적 반응이 끝나고 <b>${now}</b>예요(가운데 종목 기준). `:''}${BENCH_NM}를 20%p 넘게 앞서면 '제대로 깨어났다'고 봤어요. ①이 아닌 종목도 ${T.base}%는 그랬으니 <b>${gap<=2?'①이라서 더 잘 깨어난 건 거의 없어요':'①의 우위는 크지 않아요'}</b>. 깨어난 종목의 ${T.back}%는 1년째에 다시 20%p 아래로 내려와 있었어요.${foldMore('과거에 ①에 새로 든 종목을 1년씩 따라가며 월말 종가로 센 값이에요. 특정 종목이 언제 깨어날지는 이 숫자로 알 수 없어요. 상장폐지된 종목이 빠져 있어 실제보다 조금 좋게 나왔을 수 있어요.')}</div>`;
 }
-// ── 나눠 살 조합 (docs/backtest-mix.md) ─────────────────────────────
-// 이익 개선(분기 스프레드) 큰 순서로 세부 산업마다 하나, 큰 업종 하나에서는 셋까지. 열 개가 안 차면
-// 큰 업종 제한 → 산업 제한 순으로 푼다. 백테스트 M3 과 같은 규칙이다(backtest_mix.py 가 매달 대조한다).
-function mixPicks(wake,n=10){
- const at={}; D.subs.forEach(s=>s.members.forEach(m=>{ if(!at[m.tk]) at[m.tk]=s; }));
- const xs=[...wake].sort((a,b)=>b.q_spread-a.q_spread), got=[], cnt=(m,k)=>got.filter(g=>at[g.tk][k]===at[m.tk][k]).length;
+// ── 나눠 살 조합 (docs/backtest-unwoken.md K2 · docs/backtest-mix.md) ──────────
+// 안 깨운 종목 = 이익 개선 상위 40% 인데 ① 이 아니고 6개월 주가가 지수보다 10% 넘게 앞서지 못한 종목.
+function quietTops(L){ const wk=new Set(L.wake.map(m=>m.tk)); return L.tops.filter(m=>!wk.has(m.tk) && m.rs6!=null && m.rs6<10); }
+function subAt(){ const at={}; D.subs.forEach(s=>s.members.forEach(m=>{ if(!at[m.tk]) at[m.tk]=s; })); return at; }
+// 주목 산업(안 깨움 · 막 감지) 안에 있는 안 깨운 종목과 ① — 조합이 먼저 담는 종목
+function focusTops(L){
+ const at=subAt(), F=new Set(indFocus().list.map(x=>x.s.sic)), ok=new Set([...L.wake,...quietTops(L)].map(m=>m.tk));
+ return L.tops.filter(m=>ok.has(m.tk) && F.has(at[m.tk].sic));
+}
+// 앞에서부터 세부 산업마다 하나, 큰 업종 하나에서는 셋까지. 안 차면 큰 업종 제한 → 산업 제한 순으로 푼다.
+function spreadPick(xs,n){
+ const at=subAt(), got=[], cnt=(m,k)=>got.filter(g=>at[g.tk][k]===at[m.tk][k]).length;
  [[1,3],[1,n],[n,n]].forEach(([one,cap])=>xs.forEach(m=>{
-   if(got.length<n && !got.includes(m) && cnt(m,'sic')<one && cnt(m,'gics')<cap) got.push(m);
+   if(got.length<n && !got.some(g=>g.tk===m.tk) && cnt(m,'sic')<one && cnt(m,'gics')<cap) got.push(m);
  }));
  return got;
 }
-// 고른 이유 — 그 종목의 숫자로만 적는다. 이익이 매출보다 빨리 느는지와 시장 반응이 ① 의 조건이라 늘 앞에 둔다.
+// 주목 산업의 종목을 먼저, 모자라면 ① 로 채운다(둘 다 이익 개선 큰 순). backtest_unwoken.py 가 매달 대조한다.
+function mixPicks(L,n=10){ return spreadPick([...spreadPick(focusTops(L),n),...L.wake],n); }
+// 고른 이유 — 그 종목의 숫자로만 적는다. ① 은 시장 반응을, 안 깨운 종목은 주가가 조용하다는 사실을 적는다.
 function mixWhy(m,L){
- const e=earOf(m), rk=earRank(m,L), pc=v=>(v>0?'+':'')+v+'%', same=L.wake.filter(x=>x.sec===m.sec);
+ const e=earOf(m), rk=earRank(m,L), pc=v=>(v>0?'+':'')+v+'%', wk=L.wake.some(x=>x.tk===m.tk), same=L.wake.filter(x=>x.sec===m.sec);
  const w=[m.q_op!=null&&m.q_rev!=null?`최근 4분기 영업이익 <b>${pc(m.q_op)}</b>, 매출 <b>${pc(m.q_rev)}</b>(1년 전 대비)`:`영업이익이 매출보다 <b>${m.q_spread}%p</b> 더 빨리 늘었어요`,
-  `실적이 나오는 동안 ${BENCH_NM} 대비 <b>${e>0?'+':''}${e}%p</b>${rk?`(비교 ${rk.n}종목 중 ${rk.up?'상위':'하위'} ${rk.p}%)`:''}`,
+  wk?`실적이 나오는 동안 ${BENCH_NM} 대비 <b>${e>0?'+':''}${e}%p</b>${rk?`(비교 ${rk.n}종목 중 ${rk.up?'상위':'하위'} ${rk.p}%)`:''}`
+    :`그런데 6개월 주가는 ${BENCH_NM} 대비 <b>${pc(m.rs6)}</b>로 아직 조용해요`,
   ...goodPts(m).filter(x=>!/^매출 \+/.test(x))];
- if(same.length>1&&same[0].tk===m.tk&&m.sec!=='미분류') w.push(`①의 ${m.sec} ${same.length}종목 중 이익 개선이 가장 커요`);
+ if(wk&&same.length>1&&same[0].tk===m.tk&&m.sec!=='미분류') w.push(`①의 ${m.sec} ${same.length}종목 중 이익 개선이 가장 커요`);
  return w.join(' · ');
 }
 // 사기 전에 볼 것 — 무거운 것부터. 이유를 흔드는 것(이익이 2배 넘게 뜀·매출 감소)은 참고라도 여기 적는다.
-function mixCheck(m){
+function mixCheck(m,L){
  const c=cautions(m), has=k=>c.ref.some(x=>x[3]===k), w=[...c.stop,...c.watch].map(x=>`${x[1]}. ${CAUTION_ACT[x[3]]||''}`);
+ if(m.q_rev!=null&&m.q_rev<=-30) w.unshift(`매출이 1년 새 ${-m.q_rev}% 줄었어요. 회사를 나눴거나 사업을 팔아서 작년과 비교가 안 맞는 건 아닌지 먼저 보세요.`);
+ if(!L.wake.some(x=>x.tk===m.tk)) w.unshift('시장이 왜 아직 안 사는지부터 보세요. 증자나 한 번뿐인 이익이 흔한 이유예요.');
  if(m.q_op>=100) w.push(`이익이 1년 새 ${(1+m.q_op/100).toFixed(1)}배가 됐어요. 작년이 유난히 나빴던 건 아닌지 보세요.`);
- if(has('shrink')||has('turndown')) w.push('매출이 약해지고 있어요. 이익 증가가 비용 절감 덕분인지 보세요.');
+ if(!(m.q_rev<=-30)&&(has('shrink')||has('turndown'))) w.push('매출이 약해지고 있어요. 이익 증가가 비용 절감 덕분인지 보세요.');
  if(liqWarn(m)) w.push(`하루 거래대금이 ${trdvalLvl(m).t}이라 원하는 값에 사고팔기 어려울 수 있어요.`);
  return w.length?w.join(' '):'큰 걸림돌은 없어요. 다음 실적에서도 이익이 매출보다 빨리 느는지 보세요.';
 }
 function mixNote(L){
- const E=MIX_EV, one=E.n[0], last=E.n[E.n.length-1], xs=L.wake.length>=5?mixPicks(L.wake):[], ind=new Set(xs.map(m=>m.sec)).size;
+ const E=MIX_EV, one=E.n[0], last=E.n[E.n.length-1], xs=mixPicks(L), hd=new Set(focusTops(L).map(m=>m.tk)), nf=xs.filter(m=>hd.has(m.tk)).length, ind=new Set(xs.map(m=>m.sec)).size;
  return `<div class="radar-note mix"><b class="wt-h">한두 종목보다 10개 이상 나눠 사기</b>
   <table class="mix-t"><thead><tr><th>① 종목 수</th><th>연 수익률</th><th>최대 하락폭</th><th>${BENCH_NM} 이긴 비율</th></tr></thead>
   <tbody>${E.n.map(r=>`<tr${r[0]===10?' class="on"':''}><td>${r[0]}종목</td><td>${r[1]>0?'+':''}${r[1].toFixed(1)}%</td><td>${r[2]}%</td><td>${r[3]}%</td></tr>`).join('')}
   <tr class="ix"><td>${BENCH_NM}</td><td>${E.ix[0]>0?'+':''}${E.ix[0].toFixed(1)}%</td><td>${E.ix[1]}%</td><td>—</td></tr></tbody></table>
   ${E.from}~2026년에 ①에서 아무 종목이나 골라 1년마다 바꿨을 때의 가운데 값이에요. 한 종목만 사면 결과가 운에 크게 갈렸어요. <b>나눠도 하락장은 피하지 못해요</b>(${last[0]}종목도 ${last[2]}%).${foldMore('같은 방법을 300번 되풀이한 결과예요. 상장폐지된 종목이 빠져 있어 실제보다 좋게 나왔을 수 있고, 배당과 세금은 넣지 않았어요.')}</div>
-  ${xs.length?`<div class="radar-note mix"><b class="wt-h">지금 ①로 만든 ${xs.length}종목 조합 예시</b>
+  ${xs.length>=5?`<div class="radar-note mix"><b class="wt-h">지금 데이터로 만든 ${xs.length}종목 조합 예시</b>
   <div class="mix-l">${xs.map(E.nm).join(' · ')}</div>
-  이익이 매출보다 빨리 좋아진 순서로 고르되, <b>산업마다 하나씩</b> 담았어요(${ind}개 산업). 한 산업의 나쁜 소식에 전체가 흔들리지 않게 하려는 거예요. 금액은 종목마다 똑같이 나눠요.
-  <div class="mix-w"><b>이 조합이 더 번다는 뜻은 아니에요.</b> 조합 방법 7가지를 과거로 비교했지만, 아무거나 10종목보다 꾸준히 나은 방법은 없었어요. 이 방법과 아무거나 10종목의 연 수익률 차이는 ${E.d>0?'+':''}${E.d}%p였고, 빠진 폭도 비슷했어요.</div>
-  ${foldMore(`한 번 사면 1년을 들고 간 결과예요. 목록은 날마다 바뀌지만 <b>그때마다 갈아타라는 뜻이 아니에요.</b> 큰 업종 하나에서는 3종목까지만 담아요. ${E.big} 아무거나 10종목도 이미 평균 8개 넘는 산업에 흩어져 있어서, 산업을 나눈 효과는 작았어요.`)}
+  ${nf?`위의 <b>안 깨웠거나 막 감지한 산업</b>에서 ${nf}종목을 먼저 담고, ${xs.length>nf?`나머지 ${xs.length-nf}종목은 ①에서 채웠어요`:'그것만으로 채웠어요'}`:'지금은 안 깨웠거나 막 감지한 산업에 담을 종목이 없어서 모두 ①에서 채웠어요'}. 이익이 매출보다 빨리 좋아진 순서로, <b>되도록 산업마다 하나씩</b> 골랐어요(${ind}개 산업). 금액은 종목마다 똑같이 나눠요.
+  <div class="mix-w"><b>이 조합이 더 번다고 확인된 건 아니에요.</b> 과거에는 아무거나 10종목보다 연 +${E.d}%p 높았지만, 조합 방법 11가지를 비교한 결과라 우연일 수 있어요. 안 깨웠거나 막 감지한 산업의 종목<b>만으로</b> 채우면 이 조합보다 연 ${E.only.toFixed(1)}%p 낮아서, 모자란 자리는 ①로 채워요.</div>
+  ${foldMore(`한 산업의 나쁜 소식에 전체가 흔들리지 않게 산업을 나눠요. 한 번 사면 1년을 들고 간 결과예요. 목록은 날마다 바뀌지만 <b>그때마다 갈아타라는 뜻이 아니에요.</b> 큰 업종 하나에서는 3종목까지만 담아요. ${E.big} 아무거나 10종목도 이미 평균 8개 넘는 산업에 흩어져 있어서, 산업을 나눈 효과는 작았어요.`)}
   <details class="radar-more mix-d"><summary>종목마다 살 만한 이유와 확인할 것 보기</summary>${xs.map(m=>`<div class="mix-r" onclick="openTrade('${m.tk}')">
-   <div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span><span class="rc-sec">${m.sec}</span></div>
-   <div class="mix-p"><b>살 만한 이유</b>${mixWhy(m,L)}</div><div class="mix-p"><b>확인할 것</b>${mixCheck(m)}</div></div>`).join('')}</details></div>`
-  :`<div class="radar-note mix">지금은 ①이 5종목이 안 돼서 조합을 만들지 않아요. 과거 계산에서도 이런 달에는 사지 않고 기다렸어요.</div>`}`;
+   <div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span>${hd.has(m.tk)?'<span class="ri-tg q">주목 산업</span>':`<span class="rc-sec">${m.sec}</span>`}</div>
+   <div class="mix-p"><b>살 만한 이유</b>${hd.has(m.tk)?`안 깨웠거나 막 감지한 산업(${m.sec})에 있어요 · `:''}${mixWhy(m,L)}</div><div class="mix-p"><b>확인할 것</b>${mixCheck(m,L)}</div></div>`).join('')}</details></div>`
+  :`<div class="radar-note mix">지금은 담을 종목이 5개가 안 돼서 조합을 만들지 않아요. 과거 계산에서도 이런 달에는 사지 않고 기다렸어요.</div>`}`;
 }
 function leverCard(m, kind){
  const e=earOf(m), f=kind==='flip'?flipOf(m):null, r=revClass(m);
@@ -2757,6 +2772,22 @@ function leverCard(m, kind){
   </div>
   <div class="rc-l why"><span class="k">근거</span><span>${leverWhy(m,kind)}</span></div>${kind==='wake'&&wakeAge(m)?`<div class="rc-w">실적 반응이 끝나고 <b>${wakeAge(m)}</b></div>`:''}`,kind)}
  </div>`;
+}
+// 맨 위 요약 — 시장이 안 깨웠거나 이제 막 감지한 산업과 종목. 관찰용이다: 이 종목들만 사는 것은 ① 로 채운 조합보다 못했다.
+function focusTop(FOC,L){
+ const pc=v=>v==null?'—':(v>0?'+':'')+v+'%', tk=m=>`openTrade('${m.tk}')`, wk=new Set(L.wake.map(m=>m.tk)), CAP=5;
+ const row=m=>`<div class="fc-r" onclick="${tk(m)}"><div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span>${FOCUS_TK.has(m.tk)?'<span class="ri-tg q">주목 산업</span>':`<span class="rc-sec">${m.sec}</span>`}</div>
+   <div class="fc-m">이익 <b>${pc(m.q_op)}</b> · 매출 <b>${pc(m.q_rev)}</b> · 6개월 주가 <b>${pc(m.rs6)}</b></div></div>`;
+ const list=(nm,d,xs)=>`<div class="fc-h">${nm} <b>${xs.length}</b><span>${d}</span></div>${xs.length?xs.slice(0,CAP).map(row).join('')+(xs.length>CAP?`<details class="radar-more"><summary>나머지 ${xs.length-CAP}개 더 보기</summary>${xs.slice(CAP).map(row).join('')}</details>`:''):'<div class="fc-0">지금은 없어요.</div>'}`;
+ const ind=x=>{const nm=x.s.ko||x.s.desc, c=leadSort(indLeadCands(x),LEAD.rule).slice(0,3);
+  return `<div class="fc-r" onclick="gotoIndustry('${nm.replace(/'/g,"\\'")}')"><div class="rc-r1"><span class="fc-n">${nm}</span>${x.quiet?'<span class="ri-tg q">안 깨움</span>':''}${x.lever?'<span class="ri-tg l">막 감지</span>':''}</div>
+   <div class="fc-m">이익이 매출보다 <b>${pc(x.qsp)}p</b> 빨리 늘어요 · 6개월 주가 <b>${pc(x.rs)}</b>(가운데 종목)${c.length?`<br>${c.map(m=>MIX_EV.nm(m)+(wk.has(m.tk)?' ①':'')).join(' · ')}`:''}</div></div>`;};
+ return `<div class="radar-sec">시장이 안 깨웠거나 이제 막 감지한 곳 <span class="radar-tag">관찰용</span></div>
+  <div class="radar-note"><b>안 깨움</b>은 이익이 좋아졌는데 주가가 아직 조용한 곳, <b>막 감지</b>는 실적이 나올 때 주가가 반응하기 시작한 곳이에요. <b>여기 종목만 골라 사면 더 번다고 확인되지는 않았어요.</b> 왜 안 오르는지 확인하는 출발점으로 보세요. 6개월 주가는 모두 ${BENCH_NM} 대비예요.${foldMore(`안 깨운 종목은 이익 개선이 상위 40%인데 6개월 주가가 ${BENCH_NM}보다 10% 넘게 앞서지 못한 종목이에요. 막 감지한 종목은 아래 ①과 같아요. 과거에 안 깨운 종목만 10개씩 담으면 한국은 ①보다 나았지만(연 17.5% 대 12.7%) 미국은 못했어요(12.4% 대 14.4%). 산업 판정의 근거와 GPT 검증 자료는 맨 아래 '주목 산업'에 있어요.`)}</div>
+  <div class="fc"><div class="fc-h">산업 <b>${FOC.list.length}</b><span>이익 개선은 산업 가운데 값</span></div>${FOC.list.length?FOC.list.slice(0,CAP).map(ind).join('')+(FOC.list.length>CAP?`<details class="radar-more"><summary>나머지 ${FOC.list.length-CAP}개 더 보기</summary>${FOC.list.slice(CAP).map(ind).join('')}</details>`:''):'<div class="fc-0">지금은 없어요.</div>'}</div>
+  ${L.n<LEVER.MIN?'':`<div class="fc">${list('안 깨운 종목','이익은 좋아졌는데 주가가 조용해요',quietTops(L))}</div>
+  <div class="fc">${list('막 감지한 종목(①)','실적이 나올 때 주가가 반응했어요',L.wake)}</div>
+  <div class="radar-sec">나눠 살 조합</div>${mixNote(L)}`}`;
 }
 function renderRadar(){
  const panel=document.getElementById('radarPanel');
@@ -2878,7 +2909,6 @@ function renderRadar(){
   <div class="radar-sec">${LEVER_KIND.wake.t} — ${LEVER_KIND.wake.d}</div>
   <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake}${foldMore(`재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.`)}</div>
   ${wakeTimeNote(L.wake)}
-  ${mixNote(L)}
   ${L.wake.length ? L.wake.slice(0,LEVER.CAP).map(m=>leverCard(m,'wake')).join('')+more(L.wake,'wake')
     : `<div class="radar-empty">이번 회차에는 해당 종목이 없어요.</div>`}
 
@@ -2946,15 +2976,17 @@ function renderRadar(){
   ${leverHtml}`;
  const leverFirst=`${leverHtml}
   <details class="radar-ind"${indOpen?' open':''} ontoggle="try{localStorage.setItem('radarIndOpen',this.open?'1':'')}catch(e){}">
-   <summary>주목 산업 ${FOC.list.length?FOC.list.length+'개':'— 지금은 없음'} — <b>관찰용</b> · 펼쳐 보기 <span class="radar-tag">${IND_EVID.tag}</span></summary>
+   <summary>주목 산업 ${FOC.list.length?FOC.list.length+'개':'— 지금은 없음'} — <b>관찰용</b> · 판정 근거와 GPT 검증 자료 <span class="radar-tag">${IND_EVID.tag}</span></summary>
    ${indBody}
   </details>`;
  const radarSub=IND_EVID.order==='lever'
-   ? `이 순서로 보세요. <b>① 깨어나는 레버리지</b>(과거 데이터로 우위가 남은 유일한 목록 · 우위는 작아요) → ② 안 믿는 레버리지 · 흑자전환(관찰) → 맨 아래 <b>주목 산업</b>(접혀 있어요 · 관찰용).${foldMore('이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 산업은 GPT 검증으로 논제를 세울 때 펼쳐 보세요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.')}`
+   ? `이 순서로 보세요. <b>안 깨웠거나 막 감지한 산업·종목</b>(관찰용) → <b>나눠 살 조합</b> → 전체 목록: <b>① 깨어나는 레버리지</b>(과거 데이터로 우위가 남은 유일한 목록 · 우위는 작아요) · ② 안 믿는 레버리지 · 흑자전환.${foldMore('이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 산업은 GPT 검증으로 논제를 세울 때 펼쳐 보세요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.')}`
    : `이 순서로 보세요. <b>① 주목 산업</b>(시장이 아직 안 깨웠거나 이제 막 감지한 산업) → <b>② 그 안의 주도기업 후보</b> → <b>③ 산업과 별개인 개별 종목</b>(깨어나는·안 믿는 레버리지 · 흑자전환).${foldMore('이익 레버리지(스프레드)에 <b>시장의 반응</b>(실적이 나오는 동안의 주가)을 겹쳐 봐요. 예전 목록은 맨 아래 <b>구 레이더</b>에 비교용으로 남겨 뒀어요.')}`;
  panel.innerHTML=`
   <div class="radar-head">선취매 레이더<i class="help-i" onclick="tip('radar')">i</i></div>
   <div class="radar-sub">${radarSub}</div>
+
+  ${focusTop(FOC,L)}
 
   ${IND_EVID.order==='lever'?leverFirst:indFirst}
 

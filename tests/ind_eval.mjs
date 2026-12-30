@@ -65,7 +65,7 @@ w.eval(`window.__indEval = function(){
           // 이익 개선 상위 40% 전체 — 안 깨운·막 감지한 종목으로 만든 조합(backtest_unwoken.py)
           topD:(at=>L.tops.map(m=>({tk:m.tk, sic:at(m).sic, gics:at(m).gics, rs6:m.rs6, sp:m.q_spread, ear:earOf(m),
             wake:wake.has(m.tk), focus:F.has(at(m).sic)})))(m=>D.subs.find(s=>s.members.some(x=>x.tk===m.tk))),
-          mix:typeof mixPicks==='function'?mixPicks(L.wake).map(m=>m.tk):null,
+          mix:typeof mixPicks==='function'?mixPicks(L).map(m=>m.tk):null,
           doubtD:L.doubt.map(m=>({tk:m.tk, rs6:m.rs6}))};
 }`);
 

@@ -19,6 +19,7 @@ DOC, MARK = "docs/backtest-unwoken.md", "<!-- RESULTS -->"
 NAMES = {"K0": "① 전체에서 (지금 화면)", "K1": "주목 산업 안의 안 깨운 · 막 감지한 종목만", "K2": "K1 먼저, 모자라면 ①",
          "K3": "K1 먼저, 모자라면 안 깨운 종목", "K4": "안 깨운 종목만"}
 BASE, ORDER = "K0", ("K1", "K3", "K2", "K4")
+SCREEN = "K2"      # 화면(mixPicks)이 쓰는 조합 — 판정 규칙 3 의 결과
 
 
 def pool(key, top):
@@ -44,7 +45,8 @@ def plan(key):
 
 
 def simulate(market):
-    return X.simulate(market, plans={k: plan(k) for k in NAMES}, draws=12)
+    return X.simulate(market, plans={k: plan(k) for k in NAMES}, draws=12,
+                      screen=lambda r: choose(SCREEN, r["topD"]))
 
 
 def usable(me, base):
@@ -76,7 +78,7 @@ def report(got):
             L.append(f"| {k} {NAMES[k]} | {s[0][0]:+.1f}% | {s[0][1]:.0f}% | {s[0][2]:.2f} | {f(s[1])} | {f(s[2])} | {u[2]:.1f} | {100 * u[3]:.0f}% | "
                      f"**{'기준' if k == BASE else X.verdict(s, R[m][BASE][0], R[o][k][0], R[o][BASE][0])}** | "
                      f"{'기준' if k == BASE else '예' if usable(u, R[m][BASE][1]) else '아니오'} |")
-        L.append("")
+        L += ["", f"화면 함수와 같은 조합이 나온 달: {x['match'][0]} / {x['match'][1]}", ""]
     return "\n".join(L)
 
 
