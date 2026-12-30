@@ -250,8 +250,8 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   const kids = [...P.children];
   const iSec = sel => kids.findIndex(e => e.classList.contains('radar-sec') && e.textContent.includes(sel));
   const IND = P.querySelector(':scope > details.radar-ind');
-  t(at('① 깨어나는') === 0 && at('② 안 믿는') === 1 && at('흑자전환') === 2 && at('주목 산업') === 3,
-    `순서 — ① → ② → 흑자전환 → 주목 산업 (${secs.map(s => s.slice(0, 8)).join(' / ')})`);
+  t(at('시장이 안 깨웠거나') === 0 && at('나눠 살 조합') === 1 && at('① 깨어나는') === 2 && at('② 안 믿는') === 3 && at('흑자전환') === 4 && at('주목 산업') === 5,
+    `순서 — 안 깨웠거나 막 감지한 곳 → 나눠 살 조합 → ① → ② → 흑자전환 → 주목 산업 (${secs.map(s => s.slice(0, 8)).join(' / ')})`);
   t(!!IND && !IND.open && IND.querySelector('.radar-sec')?.textContent.includes('주목 산업')
     && kids.indexOf(IND) > iSec('흑자전환') && kids.indexOf(IND) < kids.indexOf(P.querySelector('details.radar-old')),
     '주목 산업은 개별 종목 아래 · 구 레이더 위에 접힌 채(관찰용)');
@@ -260,7 +260,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   t(IND.querySelectorAll('.ri').length === P.querySelectorAll('.ri').length && P.querySelectorAll('.ri').length > 0,
     '산업 줄·주도기업 후보는 지우지 않고 접힌 안에 그대로 있다');
   t(!P.querySelector('.radar-grp'), "① 이 맨 위면 '산업과 별개인' 머리를 달지 않는다");
-  t(/① 깨어나는 레버리지<\/b>/.test(P.querySelector('.radar-sub').innerHTML), '보는 순서 안내가 ① 먼저');
+  t(/안 깨웠거나 막 감지한 산업·종목<\/b>.*나눠 살 조합<\/b>.*① 깨어나는 레버리지<\/b>/.test(P.querySelector('.radar-sub').innerHTML), '보는 순서 안내가 화면 순서와 같다');
   {
     // 되돌아갈 자리('ind') — 판정 뒤 설정 한 줄로 돌아가도 화면이 온전해야 한다
     E(`IND_EVID.order='ind'; renderRadar()`);
@@ -268,7 +268,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     const qs = [...Q.querySelectorAll('.radar-sec')].map(e => e.textContent), qa = x => qs.findIndex(y => y.includes(x));
     const qi = sel => qk.findIndex(e => e.classList.contains('radar-sec') && e.textContent.includes(sel));
     const grp = Q.querySelector('.radar-grp'), PK = Q.querySelector('.radar-pick');
-    t(qa('주목 산업') === 0 && qa('① 깨어나는') === 1 && qa('② 안 믿는') === 2 && qa('흑자전환') === 3
+    t(qa('나눠 살 조합') === 1 && qa('주목 산업') === 2 && qa('① 깨어나는') === 3 && qa('② 안 믿는') === 4 && qa('흑자전환') === 5
       && !Q.querySelector('details.radar-ind'), `'ind' — 주목 산업 → ① → ② → 흑자전환, 접지 않는다`);
     t(!!grp && qk.indexOf(grp) > qi('주목 산업') && qk.indexOf(grp) < qi('① 깨어나는') && /산업과 별개인 개별 종목/.test(grp.textContent),
       "'ind' — ①·②·흑자전환은 '산업과 별개인 개별 종목' 머리 아래");
@@ -344,7 +344,7 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     t(!P.querySelector('.rc > .rc-w') && /지금 ① 종목은 실적 반응이 끝나고/.test(wtS), '같은 말을 카드마다 되풀이하지 않는다 — 안내에 한 번, 종목별 값은 펼친 쪽에');
     t(w.eval(`(()=>{const o=D.updated;D.updated='2026-12-28';const r=[['2026-12-10'],['2026-11-13'],[null],['2027-01-05']]
       .map(([x])=>wakeAge({ear_to:x}));D.updated=o;return r.join('|')})()`) === '18일째|약 1개월째||', '지난 시간 계산 — 날짜가 없거나 미래면 비운다');
-    // 나눠 살 조합(docs/backtest-mix.md) — 과거 숫자는 문서와 같고, '더 번다는 뜻이 아니다' 는 접히지 않는다
+    // 나눠 살 조합(docs/backtest-unwoken.md · backtest-mix.md) — 과거 숫자는 문서와 같고, '더 번다는 뜻이 아니다' 는 접히지 않는다
     const MX = w.eval('MIX_EV'), [mxA, mxB] = [...P.querySelectorAll('.radar-note.mix')];
     const pdoc = fs.readFileSync(path.join(ROOT, 'docs/backtest-portfolio.md'), 'utf8').split('\n# 결과')[1]
       .split('\n## ').find(x => x.startsWith(bench === '코스피' ? '한국' : '미국')).split('\n').map(l => l.split('|').map(x => x.replace(/[*%]/g, '').trim()));
@@ -352,17 +352,30 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
       && (d => +d[2] === MX.ix[0] && +d[3] === MX.ix[1])(pdoc.find(l => /그대로 보유/.test(l[1] || ''))), '종목 수 표의 숫자가 백테스트 문서와 같다');
     const mdoc = fs.readFileSync(path.join(ROOT, 'docs/backtest-mix.md'), 'utf8').split('\n# 결과')[1].split('\n## ').find(x => x.startsWith(bench === '코스피' ? '한국' : '미국'));
     const mrow = k => +mdoc.split('\n').find(l => l.startsWith(`| ${k} `)).split('|')[2].replace(/[%\s]/g, '');
-    t(+(mrow('M3') - mrow('M0')).toFixed(1) === MX.d, `조합과 아무거나 10종목의 차이가 문서와 같다 (${MX.d}%p)`);
-    t(/나눠도 하락장은 피하지 못해요/.test(shown(mxA)) && /이 조합이 더 번다는 뜻은 아니에요/.test(shown(mxB)), '나눠 사기의 한계는 접히지 않고 보인다');
+    const udoc = fs.readFileSync(path.join(ROOT, 'docs/backtest-unwoken.md'), 'utf8').split('\n# 결과')[1].split('\n## ').find(x => x.startsWith(bench === '코스피' ? '한국' : '미국'));
+    const urow = k => +udoc.split('\n').find(l => l.startsWith(`| ${k} `)).split('|')[2].replace(/[%\s]/g, '');
+    t(+(urow('K2') - urow('K1')).toFixed(1) === MX.only, `주목 산업만으로 채웠을 때의 차이가 문서와 같다 (${MX.only}%p)`);
+    t(+(urow('K2') - mrow('M0')).toFixed(1) === MX.d, `조합과 아무거나 10종목의 차이가 문서와 같다 (${MX.d}%p)`);
+    t(/나눠도 하락장은 피하지 못해요/.test(shown(mxA)) && /이 조합이 더 번다고 확인된 건 아니에요/.test(shown(mxB)), '나눠 사기의 한계는 접히지 않고 보인다');
     const rows = [...mxB.querySelectorAll('.mix-r')];
-    t(rows.length === Math.min(10, L.wake.length) && rows.every(r => { const [a, b] = r.querySelectorAll('.mix-p'); return a.textContent.length > 15 && b.textContent.length > 10; }),
+    t(rows.length === w.eval('mixPicks')(L).length && rows.length >= 5 && rows.length <= 10 && rows.every(r => { const [a, b] = r.querySelectorAll('.mix-p'); return a.textContent.length > 15 && b.textContent.length > 10; }),
       `종목마다 살 만한 이유와 확인할 것이 있다 (${rows.length}종목)`);
     t(!/undefined|NaN|null/.test(mxA.textContent + mxB.textContent), '빈 값이 글자로 새지 않는다');
+    // 맨 위 요약 — 산업·종목 수가 판정 함수와 같고, 관찰용이라는 말은 접히지 않는다
+    const FC = [...P.querySelectorAll(':scope > .fc')], fcN = FC.map(e => +e.querySelector('.fc-h b').textContent), QT = w.eval('quietTops')(L);
+    t(fcN.join() === [w.eval('indFocus')().list.length, QT.length, L.wake.length].join() && FC.every((e, i) => e.querySelectorAll('.fc-r').length === fcN[i]),
+      `안 깨웠거나 막 감지한 산업 · 안 깨운 종목 · 막 감지한 종목 — 하나도 빠지지 않는다 (${fcN.join('/')})`);
+    t(/관찰용/.test(secs[0]) && /더 번다고 확인되지는 않았어요/.test(shown(kids[iSec('시장이 안 깨웠거나') + 1])) && !/undefined|NaN|null/.test(FC.map(e => e.textContent).join('')),
+      '맨 위 요약 — 관찰용이고 우위가 확인되지 않았다는 말이 접히지 않고 보인다');
+    const FT2 = new Set(w.eval('focusTops')(L).map(m => m.tk)), PK2 = w.eval('mixPicks')(L).map(m => m.tk), wkS = new Set(L.wake.map(m => m.tk));
+    t(PK2.every(k => FT2.has(k) || wkS.has(k)) && QT.every(m => !wkS.has(m.tk) && m.rs6 < 10), '조합은 주목 산업 안의 종목과 ① 로만 채운다');
+    { const big = { ...L.wake[0], q_rev: -53.9 }, ok = { ...L.wake[0], q_rev: -29 }, ck = m => w.eval('mixCheck')(m, L);
+      t(/매출이 1년 새 53\.9% 줄었어요. 회사를 나눴거나/.test(ck(big)) && !/비용 절감 덕분/.test(ck(big)) && !/회사를 나눴거나/.test(ck(ok)), '매출이 30% 넘게 줄면 회사 분할·매각부터 확인하라고 적는다'); }
     const mp = w.eval(`(()=>{const o=D, mk=(tk,q)=>({tk,q_spread:q}), a=[mk('a',9),mk('b',8)], c=[mk('c',7)], d=[mk('d',6)], e=[mk('e',5)], f=[mk('f',4)];
       D={subs:[[1,'X',a],[2,'X',c],[3,'X',d],[4,'X',e],[5,'Y',f]].map(([sic,gics,members])=>({sic,gics,members}))};
-      const r=[4,5,6].map(n=>mixPicks([...f,...e,...d,...c,...a],n).map(m=>m.tk).join('')); D=o; return r.join('|')})()`);
+      const r=[4,5,6].map(n=>spreadPick([...a,...c,...d,...e,...f],n).map(m=>m.tk).join('')); D=o; return r.join('|')})()`);
     t(mp === 'acdf|acdfe|acdfeb', `산업마다 하나 · 큰 업종 셋까지, 모자라면 차례로 푼다 (${mp})`);
-    t(/5종목이 안 돼서 조합을 만들지 않아요/.test(w.eval('mixNote')({ ...L, wake: L.wake.slice(0, 4) })), '①이 5종목 미만이면 조합을 만들지 않는다');
+    t(/5개가 안 돼서 조합을 만들지 않아요/.test(w.eval('mixNote')({ ...L, wake: L.wake.slice(0, 4), tops: L.wake.slice(0, 4) })), '담을 종목이 5개 미만이면 조합을 만들지 않는다');
     t(/우위는 작아요/.test(shown(P.querySelector('.radar-sub'))) && !!P.querySelector('.radar-sub details.more'),
       "맨 위 안내 — 접어도 '우위는 작아요' 는 보인다");
     t(!!flipN && /수익률 효과는 검증되지 않았어요/.test(shown(flipN)), "흑자전환 안내 — 접어도 '검증되지 않았어요' 는 보인다");
