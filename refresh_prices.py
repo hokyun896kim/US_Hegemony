@@ -134,7 +134,7 @@ def yf_fund(tk, statements=None, hist=None):
     # 회차에 받아 둔 이력으로 8분기를 만든다(출처는 qs_src, 규칙은 pick_quarters).
     # qs_src 를 늘 적는다 — 지난 회차의 'SEC' 가 남아 야후 5분기에 붙으면 거짓말이다.
     out["qs"], out["qs_src"] = buildlib.pick_quarters(out["qs"], hist)
-    qr, qo, qend, approx = buildlib.ttm_pair(qrev, qop)
+    qr, qo, qend, approx = buildlib.ttm_pair(qrev, qop, (arev, aop))
     if qr is not None and qo is not None:
         if abs(qr) > MAX_REV_YOY or abs(qo) > MAX_OP_YOY:
             return out                    # 분기만 버리고 연간은 살린다
@@ -679,8 +679,12 @@ def selftest():
     Q5 = _df(LAB, qcols[:5],
              [[320e6, 320e6, 320e6, 290e6, 250e6],
               [60e6, 55e6, 50e6, 35e6, 25e6]])
-    f5 = yf_fund("XXX", lambda tk: (A, Q5))
+    # 회계연도가 6월에 끝나는 회사 — 12월 분기까지의 TTM 은 연간과 겹치지 않아 근사다
+    A6 = _df(LAB, ["2026-06-30", "2025-06-30"], [[1000e6, 900e6], [125e6, 100e6]])
+    f5 = yf_fund("XXX", lambda tk: (A6, Q5))
     t(f5 is not None and f5["q_approx"] is True, "분기 4~7개면 근사 모드로 표시")
+    t(f5["q_rev"] == 25.0 and f5["q_op"] == 60.0,
+      f"5분기면 최근 4분기 합을 직전 회계연도와 비교 — 최근 반년과 그 앞 반년이 아니다 ({f5['q_rev']}, {f5['q_op']})")
     if f5:
         t(f5["q_note"] == "정상",
           f"근사 모드를 q_note 이상으로 찍지 않음 — 기저효과 오작동 방지 ({f5['q_note']!r})")
@@ -691,7 +695,7 @@ def selftest():
     # 최신 분기가 이력에 있으면 8분기 전부 SEC 로 — 야후 영업이익은 조정값이라 섞지 않는다.
     hist = [[e, r, o] for e, r, o in zip(sorted(qcols), [250e6] * 4 + [290e6, 320e6, 320e6, 320e6],
                                          [-5e6] * 4 + [35e6, 50e6, 55e6, 60e6])]
-    fh = yf_fund("XXX", lambda tk: (A, Q5), hist=hist)
+    fh = yf_fund("XXX", lambda tk: (A6, Q5), hist=hist)
     t(fh and fh["qs_src"] == "SEC" and len(fh["qs"]) == 8 and fh["qs"][-1][2] == -5e6,
       f"SEC 이력으로 8분기 — 흑자전환 판정이 가능해진다 ({fh and fh['qs_src']} · {fh and len(fh['qs'])})")
     t(fh and fh["q_src"] == "yfinance" and fh["q_spread"] == f5["q_spread"],
