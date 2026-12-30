@@ -371,6 +371,14 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
     t(PK2.every(k => FT2.has(k) || wkS.has(k)) && QT.every(m => !wkS.has(m.tk) && m.rs6 < 10), '조합은 주목 산업 안의 종목과 ① 로만 채운다');
     { const big = { ...L.wake[0], q_rev: -53.9 }, ok = { ...L.wake[0], q_rev: -29 }, ck = m => w.eval('mixCheck')(m, L);
       t(/매출이 1년 새 53\.9% 줄었어요. 회사를 나눴거나/.test(ck(big)) && !/비용 절감 덕분/.test(ck(big)) && !/회사를 나눴거나/.test(ck(ok)), '매출이 30% 넘게 줄면 회사 분할·매각부터 확인하라고 적는다'); }
+    // 맨 위 '지금 볼 만한 종목' — 조합과 같은 종목, 안내보다 먼저, 사라는 신호가 아니라는 말이 보인다
+    { const PK = w.document.getElementById('pickPanel'), rs = [...PK.querySelectorAll('.pk-r')], tkOf = e => e.getAttribute('onclick').match(/'(.+)'/)[1];
+      const LV = m => w.eval('pickLevel')(m, L), lv = rs.map(e => LV(L.tops.find(m => m.tk === tkOf(e))));
+      t(rs.map(tkOf).sort().join() === [...PK2].sort().join() && !!(PK.compareDocumentPosition(w.document.getElementById('giBox')) & 4), `맨 위 종목은 나눠 살 조합과 같고 안내보다 먼저 나온다 (${rs.length}종목)`);
+      t(lv.every((x, i) => !i || lv[i - 1][0] <= x[0]) && lv.every((x, i) => !x[1] === !rs[i].querySelector('.pk-c')), '걸림돌이 적은 순이고, 걸림돌이 있으면 한 줄로 적는다');
+      t(/사라는 신호가 아니라 먼저 볼 후보/.test(shown(PK)) && !/undefined|NaN|null/.test(PK.textContent) && !PK.querySelector('details'), '맨 위 종목 — 한계가 접히지 않고 보인다');
+      t(LV({ ...L.wake[0], q_rev: -53.9 })[0] === 2, '매출이 30% 넘게 준 종목은 먼저 확인 묶음에 둔다');
+      t(LV({ ...L.wake[0], q_rev: -5 })[0] >= 1, '매출이 준 종목은 걸림돌이 없다고 하지 않는다'); }
     const mp = w.eval(`(()=>{const o=D, mk=(tk,q)=>({tk,q_spread:q}), a=[mk('a',9),mk('b',8)], c=[mk('c',7)], d=[mk('d',6)], e=[mk('e',5)], f=[mk('f',4)];
       D={subs:[[1,'X',a],[2,'X',c],[3,'X',d],[4,'X',e],[5,'Y',f]].map(([sic,gics,members])=>({sic,gics,members}))};
       const r=[4,5,6].map(n=>spreadPick([...a,...c,...d,...e,...f],n).map(m=>m.tk).join('')); D=o; return r.join('|')})()`);

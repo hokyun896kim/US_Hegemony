@@ -61,7 +61,7 @@ const SHARED = ['priceIn', 'cooling', 'realAccel', 'accelCheck', 'turnaround',
                 // 조심할 점의 무게 — 판정표(CAUTION_EV)만 시장마다 다르다
                 'cautions', 'cautionEv', 'goodPts', 'cautionBody', 'riskFold',
                 // 나눠 살 조합 — 과거 숫자(MIX_EV)만 시장마다 다르다
-                'quietTops', 'subAt', 'focusTops', 'spreadPick', 'focusTop', 'mixPicks', 'mixWhy', 'mixCheck', 'mixNote',
+                'quietTops', 'subAt', 'focusTops', 'spreadPick', 'focusTop', 'pickLevel', 'renderPicks', 'gotoMix', 'mixPicks', 'mixWhy', 'mixCheck', 'mixNote',
                 // 산업 레이더(2026-09-24) — 산업 단위 백테스트 H2 와 같은 규칙
                 'indEar', 'indLever', 'ttmRev', 'indLeadCands', 'leadSort', 'indFocus', 'indLeadSnap', 'indCtx'];
 // 같은 함수를 두 번 정의하면 뒤엣것이 이기므로 화면은 멀쩡히 돈다. 그래서
