@@ -40,7 +40,7 @@ BENCH = "^KS11"  # 코스피 종합
 # 두 시장이 다르게 도는 드리프트를 막으려고 buildlib 한 곳에 둔다.
 from buildlib import (          # noqa: F401  (자체검증이 직접 부른다)
     CARRY, OP_ROWS, REV_ROWS, Budget, Stall, _stall_guard, align_quarters,
-    coverage_line, earn_reaction, pick_row, qnote_share, series_values, too_thin,
+    base_year, coverage_line, earn_reaction, pick_row, qnote_share, series_values, too_thin,
 )
 from buildlib import load_prev as _load_prev
 
@@ -481,8 +481,13 @@ def quarterly_ttm(qinc, inc, qseries=None):
     aop = series_values(pick_row(inc, OP_ROWS))
     if not arev or not aop:
         return None, None, "", False, None
-    r, o = sane(pct(ttm_rev, arev[0][1]), pct(ttm_op, aop[0][1]))
-    return r, o, "정상", True, qend
+    # 연간 보고서가 나온 직후에는 TTM 이 곧 그 해 연간이라 늘 0% 가 된다 — 그 전 해와 비교한다
+    arev, aop = align_quarters(arev, aop)
+    fy, exact = base_year(arev, qend)
+    if fy is None:
+        return None, None, "", False, None
+    r, o = sane(pct(ttm_rev, dict(arev)[fy]), pct(ttm_op, dict(aop)[fy]))
+    return r, o, "정상", not exact, qend
 
 
 def quarter_series(qinc, inc, qseries=None, n=8):

@@ -425,6 +425,12 @@ for (const [page, REAL, bench] of [['index.html', REAL_KR, '코스피'], ['us.ht
   t(/실적 반응\s*\+?-?[\d.]+%p/.test(body), '트레이드 카드에 실적 반응');
   t(body.includes('① 깨어나는 레버리지'), '트레이드 카드에 레이더 판정');
   const pr = E(`buildPrompt('${wk}')`);
+  { // 비율만 보내면 받은 쪽이 검산할 수 없다 — 분기 원값·분기TTM·추정치를 함께 싣는다
+    const qm = JSON.parse(E(`JSON.stringify(D.subs.flatMap(s=>s.members).find(m=>(m.qs||[]).length>=5&&m.q_rev!=null)||null)`));
+    if (qm) { const q = E(`buildPrompt('${qm.tk}')`);
+      t(q.includes(`분기TTM: 매출 ${qm.q_rev}% / 영업이익 ${qm.q_op}%`) && qm.qs.every(x => q.includes(x[0] + ' ')), '질문에 분기TTM 매출·이익과 분기 원값이 모두 들어간다');
+      t(/EPS 추정치 변화: /.test(q) && !/undefined|NaN/.test(q), '질문에 추정치 변화가 들어가고 빈 값이 새지 않는다');
+      t(!qm.q_approx || q.includes('직전 회계연도'), '근사치면 무엇과 비교했는지 질문에 적는다'); } }
   t(pr.includes('실적 반응:') && pr.includes('선취매 레이더 판정: ① 깨어나는 레버리지'), 'GPT 프롬프트에 실적 반응·판정');
   t(pr.includes(`${bench === '코스피' ? '코스피' : 'S&P500'} 대비`), '프롬프트의 기준 지수도 시장에 맞다');
   // 산업 맥락 — 주목 산업 안인지 · 주도기업 후보 몇 위인지(검증된 순서가 아님)를 싣는다

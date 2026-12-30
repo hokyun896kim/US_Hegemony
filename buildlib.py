@@ -274,24 +274,56 @@ def align_quarters(qrev, qop):
     return [(e, R[e]) for e in common], [(e, O[e]) for e in common]
 
 
-def ttm_pair(qrev, qop):
+def base_year(annual, q_end):
+    """TTM 과 비교할 회계연도 [(기말, 값), ...](최신이 앞)에서 하나를 고른다.
+
+    → (기말 'YYYY-MM-DD', 정식여부) · 없으면 (None, False)
+
+    TTM 이 회계연도 끝에서 끝나면(45일 안) TTM 이 곧 그 해 연간이다. 그 해와
+    비교하면 늘 0% 가 되므로 **그 전 해**와 비교한다 — 이때는 근사가 아니라 정식
+    YoY 다. 1년 넘게 묵은 연간은 비교 상대가 아니다.
+    """
+    from datetime import date
+    d = lambda x: date.fromisoformat(str(x)[:10])   # noqa: E731
+    try:
+        e = d(q_end)
+        gaps = sorted(((e - d(a)).days, str(a)[:10]) for a, _ in annual)
+    except ValueError:
+        return None, False
+    same_fy = any(abs(g) <= 45 for g, _ in gaps)
+    for g, a in gaps:
+        if g > 45 and g <= (410 if same_fy else 365):
+            return a, same_fy
+    return None, False
+
+
+def ttm_pair(qrev, qop, annual=None):
     """정렬된 분기에서 (TTM매출YoY, TTM영익YoY, 마지막분기말, 근사여부).
 
-    8분기가 있으면 정식, 4~7분기면 있는 만큼으로 근사한다. 근사는 버리지 않고
-    표시만 남긴다 — 없애면 화면에서 종목이 조용히 사라진다.
+    8분기가 있으면 정식. 4~7분기면 annual=(연간매출, 연간영익)을 받아 **최근 4분기
+    합을 직전 회계연도와** 비교한 근사치를 낸다(한국판 quarterly_ttm 과 같은 뜻).
+
+    annual 없이 4~7분기면 비교할 1년이 없으므로 비율은 None 이다. 예전에는 '있는
+    만큼' 이라며 최근 2분기를 그 앞 2분기와 비교했다. 그건 1년 전 대비가 아니라
+    반년 전 대비라 계절을 성장으로 읽는다(실측 2026-12-30: 전력회사 PNW 는 매출
+    +7.5% 인데 여름 성수기 때문에 +50.5% 로 나왔고, 야후로 받은 미국 종목 전부가
+    그랬다 — 진짜 1년 전 대비와의 순위상관이 0.23 이었다).
     """
     R, O = align_quarters(qrev, qop)
     if len(R) < 4:
         return None, None, None, False
     end = str(R[0][0])[:10]
-    n = 4 if len(R) >= 8 else max(2, len(R) // 2)
-    def yoy(s):
-        cur = sum(v for _, v in s[:n])
-        prv = sum(v for _, v in s[n:n * 2])
-        if len(s) < n * 2 or prv <= 0:
-            return None
-        return (cur - prv) / abs(prv) * 100.0
-    return yoy(R), yoy(O), end, len(R) < 8
+    cur = [sum(v for _, v in s[:4]) for s in (R, O)]
+    if len(R) >= 8:
+        prv, approx = [sum(v for _, v in s[4:8]) for s in (R, O)], False
+    else:
+        AR, AO = align_quarters(*annual) if annual else ([], [])
+        fy, exact = base_year(AR, end) if AR else (None, False)
+        if fy is None:
+            return None, None, end, True
+        prv, approx = [dict(s)[fy] for s in (AR, AO)], not exact
+    yoy = lambda c, p: (c - p) / p * 100.0 if p > 0 else None   # noqa: E731
+    return yoy(cur[0], prv[0]), yoy(cur[1], prv[1]), end, approx
 
 
 def latest_q_yoy_days(series, lo=340, hi=390, cap=500.0):
@@ -615,8 +647,23 @@ def selftest() -> int:
     check(round(r, 1) == 100.0 and round(o, 1) == 100.0,
           f"8분기 TTM YoY (매출 {r:.1f}, 영익 {o:.1f})")
     check(end == "2026-12-01" and not approx, f"마지막 분기말·정식 모드 ({end})")
-    r2, o2, _, approx2 = ttm_pair(q8r[:5], q8o[:5])
-    check(approx2 is True, "5분기면 근사 모드로 표시(버리지 않는다)")
+    r2, o2, e2, approx2 = ttm_pair(q8r[:5], q8o[:5])
+    check((r2, o2, e2, approx2) == (None, None, "2026-12-01", True),
+          "5분기인데 연간이 없으면 비율을 지어내지 않는다")
+    # 여름(9월 분기)에 매출이 몰리는 회사. 1년 전보다 정확히 10% 늘었다.
+    sr = [("2026-09-30", 220.0), ("2026-06-30", 132.0), ("2026-03-31", 110.0),
+          ("2025-12-31", 110.0), ("2025-09-30", 200.0)]
+    so = [(e, v / 10) for e, v in sr]
+    ann = [("2025-12-31", 530.0), ("2024-12-31", 480.0)]
+    r3, o3, _, a3 = ttm_pair(sr, so, (ann, [(e, v / 10) for e, v in ann]))
+    check(a3 is True and round(r3, 1) == round((572 / 530 - 1) * 100, 1),
+          f"5분기 근사 = 최근 4분기 합 ÷ 직전 회계연도 — 성수기를 성장으로 읽지 않는다 ({r3:.1f}%)")
+    r4, _, _, a4 = ttm_pair(sr, so, ([("2026-09-30", 572.0), ("2025-09-30", 520.0)],
+                                     [("2026-09-30", 57.2), ("2025-09-30", 52.0)]))
+    check(a4 is False and round(r4, 1) == 10.0,
+          f"TTM 이 회계연도와 같으면 그 전 해와 비교 — 0% 로 나오지 않고 정식이다 ({r4:.1f}%)")
+    check(ttm_pair(sr, so, ([("2024-12-31", 480.0)], [("2024-12-31", 48.0)]))[0] is None,
+          "묵은 연간(1년 넘게 전)과는 비교하지 않는다")
     check(ttm_pair(q8r[:3], q8o[:3]) == (None, None, None, False),
           "3분기면 TTM 없음 — 지어내지 않는다")
     # 분모가 0 이하이면 비율이 무의미하다
