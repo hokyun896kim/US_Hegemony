@@ -62,7 +62,7 @@ w.eval(`window.__indEval = function(){
             // 나눠 살 조합(backtest_mix.py) — 산업 · 큰 업종 · 정렬에 쓸 값
             ...(s=>({sic:s.sic, gics:s.gics}))(D.subs.find(s=>s.members.some(x=>x.tk===m.tk))||{}),
             sp:m.q_spread, ear:earOf(m), rev:ttmRev(m), warn:(c=>c.stop.length+c.watch.length)(cautions(m))})),
-          mix:typeof mixPicks==='function'?mixPicks(L.wake).map(x=>x.m.tk):null,
+          mix:typeof mixPicks==='function'?mixPicks(L.wake).map(m=>m.tk):null,
           doubtD:L.doubt.map(m=>({tk:m.tk, rs6:m.rs6}))};
 }`);
 

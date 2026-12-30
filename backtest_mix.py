@@ -33,6 +33,7 @@ RULES = {
     "M7": ("산업 나누기 + 확인할 것 적은 순 → 매출 큰 순", lambda m: (m["warn"], -(m["rev"] or 0))),
 }
 BASE, FALLBACK = "M0", "M7"
+SCREEN = "M3"      # 화면이 쓰는 조합. M7 이 한국에서 훨씬 나빠 결과를 본 뒤 바꿨다(문서의 결론 2)
 
 
 def spread_pick(xs, n=N, smax=SECTOR_MAX):
@@ -82,10 +83,10 @@ def simulate(market, log=print):
     first = next(i for i, x in enumerate(g) if len(x) >= T.MIN_N)
     ts, buy, g = ts[first:], buy[first:], g[first:]
     out, same, seen = {}, 0, 0
-    for i, t in enumerate(ts):          # 화면 함수(mixPicks)와 같은 조합인가
+    for i, t in enumerate(ts):          # 화면 함수(mixPicks)와 같은 조합인가 — 값이 같은 종목은 목록 순서대로(섞지 않는다)
         if res[t].get("mix") is not None:
             seen += 1
-            same += [m["tk"] for m in pick(FALLBACK, res[t]["wakeD"], random.Random(1))] == res[t]["mix"]
+            same += [m["tk"] for m in spread_pick(sorted(res[t]["wakeD"], key=RULES[SCREEN][1]))] == res[t]["mix"]
     for rule in RULES:
         rng, got = random.Random(7), []
         for d in range(DRAWS):
@@ -129,7 +130,7 @@ def choose(S):
 
 def report(got):
     S = {m: {r: summary(v) for r, v in x["rules"].items()} for m, x in got.items()}
-    L = [f"화면에 쓰는 조합: **{choose(S)} {RULES[choose(S)][0]}**", ""]
+    L = [f"정해 둔 규칙대로면 {choose(S)} · 화면에 쓰는 조합은 **{SCREEN} {RULES[SCREEN][0]}** (이유는 결론)", ""]
     for m, x in got.items():
         o = "us" if m == "kr" else "kr"
         L += [f"## {'한국' if m == 'kr' else '미국'} — {x['days'][0]} ~ {x['days'][1]}", "",

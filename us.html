@@ -410,6 +410,14 @@ div.chg-gt::after{display:none!important}
 .rc-k sub{font-size:11px;vertical-align:baseline;color:var(--t3)}
 .rc-w{font-size:13px;line-height:1.5;color:var(--t3);margin-top:4px}.rc-w b{color:var(--t2);font-weight:700}
 .wt-h{display:block;margin-bottom:8px}.wt .rc-k{grid-template-columns:1fr 1.15fr 1fr;margin-bottom:8px}
+.mix-t{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.mix-t th{font-size:12px;font-weight:600;color:var(--t3);line-height:1.35;vertical-align:bottom}
+.mix-t th,.mix-t td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--hair)}
+.mix-t th:first-child,.mix-t td:first-child{text-align:left;padding-left:0;white-space:nowrap}
+.mix-t .on td{font-weight:700;color:var(--t1)}.mix-t .ix td{color:var(--t3);border-bottom:0}
+.mix-l{font-weight:700;color:var(--t1);margin-bottom:8px}.mix-w{margin-top:8px}
+.mix-d>summary{min-height:44px;box-sizing:border-box}.mix-r{padding:14px 0;border-bottom:1px solid var(--hair);cursor:pointer}.mix-r:last-child{border-bottom:0;padding-bottom:0}
+.mix-p{font-size:14px;line-height:1.6}.mix-p+.mix-p{margin-top:6px}.mix-p>b:first-child{display:block;font-size:13px;color:var(--t3)}
 .rc-k b.sp{color:var(--up)}.rc-k b.sn{color:var(--dn)}
 /* 접힌 줄 — 가장 급한 조심할 점 하나 + 남은 개수 */
 .rc-d{cursor:default}
@@ -2297,6 +2305,9 @@ function radarRisk(m,raw){
 //   ref   참고        — 과거에 더 나쁘지 않았거나 잴 자료가 없다
 // hit: [붙은 쪽 %, 없는 쪽 %, 사례가 적은가] — 6개월 뒤 지수보다 20%p 넘게 뒤처진 비율. 시장마다 다르다.
 // mixed: 비율은 높았지만 시점별로는 한결같지 않아 판정 규칙에 걸린 것 — 참고로 두되 숫자를 숨기지 않는다.
+// 나눠 살 때의 과거 결과 — n·ix 는 docs/backtest-portfolio.md(종목 수 · 연 수익률 가운데 · 최대 낙폭 · 지수를 이긴 비율), d·big 은 docs/backtest-mix.md
+const MIX_EV={from:'2011년', n:[[1,9.9,-65,39],[5,13.9,-44,70],[10,14.2,-42,81],[20,14.3,-42,95]], ix:[11.7,-34], d:0.8, nm:m=>m.tk,
+ big:'앞 절반 기간에는 이 조합이 아무거나 10종목보다 오히려 조금 낮았어요.'};
 const CAUTION_EV={base:14, hit:{fall:[19,14]}, mixed:{}};
 const CAUTION_LV={conflict:'stop',unknown:'stop',earn:'watch',due:'watch',est:'watch'};
 const CAUTION_NM={stop:'사기 전 확인',watch:'지켜볼 것',ref:'참고'};
@@ -2639,6 +2650,51 @@ function wakeTimeNote(wake){
   <div class="rc-k"><div>1년 안에 깨어남<b>${T.hit}%</b></div><div>깨어난 종목의 절반<b>${T.med}개월 안</b></div><div>①이 아닌 종목<b>${T.base}%</b></div></div>
   ${now?`지금 ① 종목은 실적 반응이 끝나고 <b>${now}</b>예요(가운데 종목 기준). `:''}${BENCH_NM}를 20%p 넘게 앞서면 '제대로 깨어났다'고 봤어요. ①이 아닌 종목도 ${T.base}%는 그랬으니 <b>${gap<=2?'①이라서 더 잘 깨어난 건 거의 없어요':'①의 우위는 크지 않아요'}</b>. 깨어난 종목의 ${T.back}%는 1년째에 다시 20%p 아래로 내려와 있었어요.${foldMore('과거에 ①에 새로 든 종목을 1년씩 따라가며 월말 종가로 센 값이에요. 특정 종목이 언제 깨어날지는 이 숫자로 알 수 없어요. 상장폐지된 종목이 빠져 있어 실제보다 조금 좋게 나왔을 수 있어요.')}</div>`;
 }
+// ── 나눠 살 조합 (docs/backtest-mix.md) ─────────────────────────────
+// 이익 개선(분기 스프레드) 큰 순서로 세부 산업마다 하나, 큰 업종 하나에서는 셋까지. 열 개가 안 차면
+// 큰 업종 제한 → 산업 제한 순으로 푼다. 백테스트 M3 과 같은 규칙이다(backtest_mix.py 가 매달 대조한다).
+function mixPicks(wake,n=10){
+ const at={}; D.subs.forEach(s=>s.members.forEach(m=>{ if(!at[m.tk]) at[m.tk]=s; }));
+ const xs=[...wake].sort((a,b)=>b.q_spread-a.q_spread), got=[], cnt=(m,k)=>got.filter(g=>at[g.tk][k]===at[m.tk][k]).length;
+ [[1,3],[1,n],[n,n]].forEach(([one,cap])=>xs.forEach(m=>{
+   if(got.length<n && !got.includes(m) && cnt(m,'sic')<one && cnt(m,'gics')<cap) got.push(m);
+ }));
+ return got;
+}
+// 고른 이유 — 그 종목의 숫자로만 적는다. 이익이 매출보다 빨리 느는지와 시장 반응이 ① 의 조건이라 늘 앞에 둔다.
+function mixWhy(m,L){
+ const e=earOf(m), rk=earRank(m,L), pc=v=>(v>0?'+':'')+v+'%', same=L.wake.filter(x=>x.sec===m.sec);
+ const w=[m.q_op!=null&&m.q_rev!=null?`최근 4분기 영업이익 <b>${pc(m.q_op)}</b>, 매출 <b>${pc(m.q_rev)}</b>(1년 전 대비)`:`영업이익이 매출보다 <b>${m.q_spread}%p</b> 더 빨리 늘었어요`,
+  `실적이 나오는 동안 ${BENCH_NM} 대비 <b>${e>0?'+':''}${e}%p</b>${rk?`(비교 ${rk.n}종목 중 ${rk.up?'상위':'하위'} ${rk.p}%)`:''}`,
+  ...goodPts(m).filter(x=>!/^매출 \+/.test(x))];
+ if(same.length>1&&same[0].tk===m.tk&&m.sec!=='미분류') w.push(`①의 ${m.sec} ${same.length}종목 중 이익 개선이 가장 커요`);
+ return w.join(' · ');
+}
+// 사기 전에 볼 것 — 무거운 것부터. 이유를 흔드는 것(이익이 2배 넘게 뜀·매출 감소)은 참고라도 여기 적는다.
+function mixCheck(m){
+ const c=cautions(m), has=k=>c.ref.some(x=>x[3]===k), w=[...c.stop,...c.watch].map(x=>`${x[1]}. ${CAUTION_ACT[x[3]]||''}`);
+ if(m.q_op>=100) w.push(`이익이 1년 새 ${(1+m.q_op/100).toFixed(1)}배가 됐어요. 작년이 유난히 나빴던 건 아닌지 보세요.`);
+ if(has('shrink')||has('turndown')) w.push('매출이 약해지고 있어요. 이익 증가가 비용 절감 덕분인지 보세요.');
+ if(liqWarn(m)) w.push(`하루 거래대금이 ${trdvalLvl(m).t}이라 원하는 값에 사고팔기 어려울 수 있어요.`);
+ return w.length?w.join(' '):'큰 걸림돌은 없어요. 다음 실적에서도 이익이 매출보다 빨리 느는지 보세요.';
+}
+function mixNote(L){
+ const E=MIX_EV, one=E.n[0], last=E.n[E.n.length-1], xs=L.wake.length>=5?mixPicks(L.wake):[], ind=new Set(xs.map(m=>m.sec)).size;
+ return `<div class="radar-note mix"><b class="wt-h">한두 종목보다 10개 이상 나눠 사기</b>
+  <table class="mix-t"><thead><tr><th>① 종목 수</th><th>연 수익률</th><th>최대 하락폭</th><th>${BENCH_NM} 이긴 비율</th></tr></thead>
+  <tbody>${E.n.map(r=>`<tr${r[0]===10?' class="on"':''}><td>${r[0]}종목</td><td>${r[1]>0?'+':''}${r[1].toFixed(1)}%</td><td>${r[2]}%</td><td>${r[3]}%</td></tr>`).join('')}
+  <tr class="ix"><td>${BENCH_NM}</td><td>${E.ix[0]>0?'+':''}${E.ix[0].toFixed(1)}%</td><td>${E.ix[1]}%</td><td>—</td></tr></tbody></table>
+  ${E.from}~2026년에 ①에서 아무 종목이나 골라 1년마다 바꿨을 때의 가운데 값이에요. 한 종목만 사면 결과가 운에 크게 갈렸어요. <b>나눠도 하락장은 피하지 못해요</b>(${last[0]}종목도 ${last[2]}%).${foldMore('같은 방법을 300번 되풀이한 결과예요. 상장폐지된 종목이 빠져 있어 실제보다 좋게 나왔을 수 있고, 배당과 세금은 넣지 않았어요.')}</div>
+  ${xs.length?`<div class="radar-note mix"><b class="wt-h">지금 ①로 만든 ${xs.length}종목 조합 예시</b>
+  <div class="mix-l">${xs.map(E.nm).join(' · ')}</div>
+  이익이 매출보다 빨리 좋아진 순서로 고르되, <b>산업마다 하나씩</b> 담았어요(${ind}개 산업). 한 산업의 나쁜 소식에 전체가 흔들리지 않게 하려는 거예요. 금액은 종목마다 똑같이 나눠요.
+  <div class="mix-w"><b>이 조합이 더 번다는 뜻은 아니에요.</b> 조합 방법 7가지를 과거로 비교했지만, 아무거나 10종목보다 꾸준히 나은 방법은 없었어요. 이 방법과 아무거나 10종목의 연 수익률 차이는 ${E.d>0?'+':''}${E.d}%p였고, 빠진 폭도 비슷했어요.</div>
+  ${foldMore(`한 번 사면 1년을 들고 간 결과예요. 목록은 날마다 바뀌지만 <b>그때마다 갈아타라는 뜻이 아니에요.</b> 큰 업종 하나에서는 3종목까지만 담아요. ${E.big} 아무거나 10종목도 이미 평균 8개 넘는 산업에 흩어져 있어서, 산업을 나눈 효과는 작았어요.`)}
+  <details class="radar-more mix-d"><summary>종목마다 살 만한 이유와 확인할 것 보기</summary>${xs.map(m=>`<div class="mix-r" onclick="openTrade('${m.tk}')">
+   <div class="rc-r1"><span class="rc-tk">${m.tk}</span><span class="rc-nm">${m.nm}</span><span class="rc-sec">${m.sec}</span></div>
+   <div class="mix-p"><b>살 만한 이유</b>${mixWhy(m,L)}</div><div class="mix-p"><b>확인할 것</b>${mixCheck(m)}</div></div>`).join('')}</details></div>`
+  :`<div class="radar-note mix">지금은 ①이 5종목이 안 돼서 조합을 만들지 않아요. 과거 계산에서도 이런 달에는 사지 않고 기다렸어요.</div>`}`;
+}
 function leverCard(m, kind){
  const e=earOf(m), f=kind==='flip'?flipOf(m):null, r=revClass(m);
  const pct=v=>v==null?'—':(v>0?'+':'')+v;
@@ -2777,6 +2833,7 @@ function renderRadar(){
   <div class="radar-sec">${LEVER_KIND.wake.t} — ${LEVER_KIND.wake.d}</div>
   <div class="radar-note">실적이 나오는 동안 주가가 ${BENCH_NM}보다 크게 올랐다는 건, 그 숫자가 <b>예상 밖이었다</b>는 뜻이에요. ${IND_EVID.wake}${foldMore(`재평가는 보통 여러 달 이어져요(조선 4사는 흑자전환 뒤 12개월 동안 +22~48%를 더 갔어요). 여기서 '반응'은 실적이 나오는 몇 주 동안의 반응이라, 6개월로 보면 <b>지수보다 뒤처져 있던 종목이 많아요</b>${(()=>{const q=L.wake.filter(m=>m.rs6!=null&&m.rs6<10).length;return L.wake.length?` — 지금 ${L.wake.length}종목 중 ${q}종목이 6개월 ${BENCH_NM} 대비 +10% 미만(카드의 RS6M)`:'';})()}. 다만 ① 안에서 <b>덜 오른 쪽이 더 나았던 건 아니에요</b>(한국 +0.7p · 미국 −1.0p, 백테스트). 덜 올랐다는 이유보다 ①에 들었다는 사실로 보세요.`)}</div>
   ${wakeTimeNote(L.wake)}
+  ${mixNote(L)}
   ${L.wake.length ? L.wake.slice(0,LEVER.CAP).map(m=>leverCard(m,'wake')).join('')+more(L.wake,'wake')
     : `<div class="radar-empty">이번 회차에는 해당 종목이 없어요.</div>`}
 
