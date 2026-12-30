@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 BENCH = "^KS11"          # 코스피 종합 — build_tree_kr 과 같은 것을 쓴다
@@ -146,6 +147,31 @@ def assemble(series, tickers, bench_tk=BENCH):
             "stocks": {tk: cols(series[tk]) for tk in tickers if tk in series}}
 
 
+def unpack(g):
+    """저장한 파일 → {티커: {날짜: (종가, 시가)}}. 지수도 같이."""
+    D = g["dates"]
+    out = {tk: {d: (c, o) for d, c, o in zip(D, s["c"], s["o"]) if c is not None}
+           for tk, s in g["stocks"].items()}
+    out[g["bench_tk"]] = {d: (c, None) for d, c in zip(D, g["bench"]) if c is not None}
+    return out
+
+
+def tidy(series, old, today: str):
+    """오늘 날짜를 버리고, 야후가 과거를 지운 종목은 먼저 받아 둔 기록을 앞에 잇는다.
+
+    오늘 값은 장중일 수 있다(2026-12-30 13시에 받은 한국 시세가 그랬다). 상장이 끝난 종목은
+    야후가 과거까지 지우거나 마지막 하루만 준다(같은 날 WBD·ROKU·KVUE·082640). 그대로 덮으면
+    사라진 종목이 과거에도 없던 것이 되어 백테스트가 실제보다 좋아진다.
+    """
+    out = {tk: {d: v for d, v in s.items() if d < today} for tk, s in series.items()}
+    for tk, s in old.items():
+        first = min(out.get(tk) or [today])
+        head = {d: v for d, v in s.items() if d < first}
+        if head:
+            out[tk] = head | out.get(tk, {})
+    return {tk: s for tk, s in out.items() if s}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=SRC, help="유니버스를 읽어올 1단계 산출물")
@@ -175,6 +201,11 @@ def main(argv=None):
         return 1
 
     print("[2/2] 날짜 축으로 정리")
+    prev = Path(args.out)
+    old = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else None
+    old = unpack(old) if old and old.get("bench_tk") == bench else {}
+    series = tidy(series, old, date.today().isoformat())
+    tickers = sorted(set(tickers) | (set(old) - {bench}))
     # bench 를 안 넘기면 assemble 이 기본값(^KS11)을 찾는다. 미국 회차에서
     # 그러면 bench 가 조용히 빈 배열이 되고, 초과수익이 전부 None 이 된다.
     out = assemble(series, tickers, bench_tk=bench)
@@ -229,6 +260,16 @@ def selftest() -> int:
 
     g2 = assemble(series, ["A", "ZZZ"])
     t(list(g2["stocks"]) == ["A"], "못 받은 종목은 빈 배열이 아니라 아예 없다")
+
+    print("\n━━ 먼저 받은 기록 잇기 ━━")
+    old = {"X": {"2025-01-02": (10.0, 9.0), "2025-01-03": (11.0, 10.0)}, "Y": {"2025-01-02": (5.0, None)},
+           "Z": {"2025-01-02": (30.0, None), "2025-01-03": (30.0, None)}}
+    new = {"X": {"2025-02-03": (12.0, None)}, "Z": {"2025-01-02": (10.0, None), "2025-02-03": (11.0, None), "2025-02-04": (99.0, None)}}
+    g3 = tidy(new, old, "2025-02-04")
+    t(g3["X"] == {"2025-01-02": (10.0, 9.0), "2025-01-03": (11.0, 10.0), "2025-02-03": (12.0, None)}, "과거가 지워진 종목은 옛 기록을 앞에 잇는다")
+    t(g3["Y"] == old["Y"], "아예 사라진 종목도 남는다")
+    t(g3["Z"] == {"2025-01-02": (10.0, None), "2025-02-03": (11.0, None)}, "과거가 다 온 종목은 새 값만 쓰고(액면분할), 오늘 값은 버린다")
+    t(unpack(assemble(old, ["X", "Y", "Z"], bench_tk="B") | {"bench_tk": "B"})["X"] == old["X"], "저장한 파일을 되돌린다")
 
     print("\n━━ 야후 컬럼 모양 ━━")
     # 실측 사고(2026-09-18): 800종목 + 벤치마크를 40개씩 묶자 마지막 묶음이
