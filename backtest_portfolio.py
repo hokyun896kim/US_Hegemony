@@ -12,6 +12,7 @@ import random
 import statistics as st
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from datetime import date
 from pathlib import Path
 
 import backtest_industry as BI
@@ -109,15 +110,15 @@ def overlay(eq, on, cost):
     return out
 
 
-def stats(eq):
+def stats(eq, year=YEAR):
     """(연 수익률 %, 최대 낙폭 %, 가장 나쁜 1년 %, 연 수익률 ÷ 최대 낙폭)"""
-    yrs = (len(eq) - 1) / YEAR
+    yrs = (len(eq) - 1) / year
     cagr = ((eq[-1] / eq[0]) ** (1 / yrs) - 1) * 100
     peak, dd = eq[0], 0.0
     for x in eq:
         peak = max(peak, x)
         dd = min(dd, x / peak - 1)
-    worst = min((eq[i] / eq[i - YEAR] - 1 for i in range(YEAR, len(eq))), default=0.0)
+    worst = min((eq[i] / eq[i - year] - 1 for i in range(year, len(eq))), default=0.0)
     return cagr, dd * 100, worst * 100, cagr / -(dd * 100) if dd else 0.0
 
 
@@ -128,6 +129,8 @@ def simulate(market, log=print):
     up = [a is not None and p > a for p, a in zip(bench, slow)]
     n, cost, memo = len(days), T.COST[market], {}
     lim = T.JUMP[market]
+    a, z = date.fromisoformat(days[0]), date.fromisoformat(days[-1])
+    year = round((n - 1) / ((z - a).days / 365.25))      # 한 해 거래일 수(한국과 미국이 다르다)
 
     def px(tk):
         if tk not in memo:
@@ -172,22 +175,21 @@ def simulate(market, log=print):
             off, eq = d % 12, [1.0]
             i = off
             while i < len(buy):
-                e = buy[i + 12] if i + 12 < len(buy) else n - 1
+                step = 12 if len(g[i]["all"]) >= T.MIN_N else 1      # 살 종목이 없으면 다음 달까지만 현금
+                e = buy[i + step] if i + step < len(buy) else n - 1
                 pool = [p for p in map(px, g[i]["all"]) if clean(p, buy[i], e)]
-                if e <= buy[i]:
-                    break
-                v = basket(rng.sample(pool, min(k, len(pool))), up, buy[i], e, None, cost) if len(pool) >= T.MIN_N else [1.0] * (e - buy[i] + 1)
+                v = basket(rng.sample(pool, min(k, len(pool))), up, buy[i], e, None, cost) if step == 12 and pool else [1.0] * (e - buy[i] + 1)
                 eq += [eq[-1] * x for x in v[1:]]
-                i += 12
+                i += step
             b = [x / bench[buy[off]] for x in bench[buy[off]:]]
-            got.append((*stats(eq), stats(b)[0]))
+            got.append((*stats(eq, year), stats(b, year)[0]))
         picks[k] = got
-    return {"days": days[s0:], "curves": curves, "picks": picks}
+    return {"days": days[s0:], "curves": curves, "picks": picks, "year": year}
 
 
-def halves(eq):
+def halves(eq, year):
     h = len(eq) // 2
-    return stats(eq[:h + 1]), stats(eq[h:])
+    return stats(eq[:h + 1], year), stats(eq[h:], year)
 
 
 def verdict(me, base, other_me, other_base):
@@ -201,7 +203,7 @@ def verdict(me, base, other_me, other_base):
 
 
 def report(got):
-    L, S = [], {m: {k: (stats(e), *halves(e)) for k, e in x["curves"].items()} for m, x in got.items()}
+    L, S = [], {m: {k: (stats(e, x["year"]), *halves(e, x["year"])) for k, e in x["curves"].items()} for m, x in got.items()}
     for m, x in got.items():
         o = "us" if m == "kr" else "kr"
         L += [f"## {'한국' if m == 'kr' else '미국'} — {x['days'][0]} ~ {x['days'][-1]}", "",
