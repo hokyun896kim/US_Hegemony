@@ -61,7 +61,10 @@ def pick(rule, xs, rng, n=N):
     return spread_pick(sorted(xs, key=key) if key else xs, n)
 
 
-def simulate(market, log=print):
+def simulate(market, log=print, plans=None, draws=DRAWS):
+    """plans — {이름: (그 달 판정, 살 수 있나, 난수) → 종목들 또는 None}. None 을 돌려주면 다음 달까지 현금."""
+    plans = plans or {r: lambda x, ok, rng, r=r: pick(r, ms, rng) if len(x["wakeD"]) >= T.MIN_N and (ms := [m for m in x["wakeD"] if ok(m)]) else None
+                      for r in RULES}
     res, pdict, bdict = BI.judge(market, log=log, start=T.START[market], end=T.END[market])
     days, bench = map(list, zip(*sorted(bdict.items())))
     n, cost, lim, memo = len(days), T.COST[market], T.JUMP[market], {}
@@ -87,25 +90,27 @@ def simulate(market, log=print):
         if res[t].get("mix") is not None:
             seen += 1
             same += [m["tk"] for m in spread_pick(sorted(res[t]["wakeD"], key=RULES[SCREEN][1]))] == res[t]["mix"]
-    for rule in RULES:
+    for rule, plan in plans.items():
         rng, got = random.Random(7), []
-        for d in range(DRAWS):
+        for d in range(draws):
             off = i = d % 12
-            eq, inds = [1.0], []
+            eq, inds, full, days_in = [1.0], [], [], 0
             while i < len(buy):
-                step = 12 if len(g[i]) >= T.MIN_N else 1
+                e = buy[i + 12] if i + 12 < len(buy) else n - 1
+                ps = plan(res[ts[i]], lambda m, b=buy[i], e=e: m["tk"] in pdict and path(m["tk"], b, e), rng)
+                step = 12 if ps else 1
                 e = buy[i + step] if i + step < len(buy) else n - 1
-                pool = [m for m in g[i] if path(m["tk"], buy[i], e)]
-                if step == 12 and pool:
-                    ps = pick(rule, pool, rng)
+                if ps:
                     inds.append(len({m["sic"] for m in ps}))
+                    full.append(len(ps))
+                    days_in += e - buy[i]
                     v = [sum(c) / len(ps) for c in zip(*(path(m["tk"], buy[i], e) for m in ps))]
                 else:
                     v = [1.0] * (e - buy[i] + 1)
                 eq += [eq[-1] * x for x in v[1:]]
                 i += step
             b = [x / bench[buy[off]] for x in bench[buy[off]:]]
-            got.append((P.stats(eq, year), *P.halves(eq, year), P.stats(b, year)[0], st.mean(inds)))
+            got.append((P.stats(eq, year), *P.halves(eq, year), P.stats(b, year)[0], st.mean(inds or [0]), st.mean(full or [0]), days_in / (n - 1 - buy[off])))
         out[rule] = got
     return {"days": (days[buy[0]], days[-1]), "rules": out, "match": (same, seen)}
 

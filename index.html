@@ -2574,7 +2574,7 @@ function leverLists(){
  const trust=pool.filter(m=>staleness(m).s!=='stale' && !ttmConflict(m));
  // base — 판정 종목 전체(티커). 실전 채점 E1(① − 평균)의 '평균' 쪽이다(docs/live-edge.md).
  const out={n:trust.length, noEar:withSp.length-pool.length, dropped:pool.length-trust.length,
-            tSp:null, tLo:null, tHi:null, med:null, rx:null, top:0, wake:[], doubt:[], base:trust.map(m=>m.tk)};
+            tSp:null, tLo:null, tHi:null, med:null, rx:null, top:0, tops:[], wake:[], doubt:[], base:trust.map(m=>m.tk)};
  if(trust.length<LEVER.MIN) return out;
  const sp=trust.map(m=>m.q_spread).sort((a,b)=>a-b);
  const rx=trust.map(earOf).sort((a,b)=>a-b), n=trust.length;
@@ -2585,6 +2585,7 @@ function leverLists(){
  const top=trust.filter(m=>m.q_spread>=out.tSp && m.q_spread>0);
  out.top=top.length;
  const bySp=(a,b)=>b.q_spread-a.q_spread;
+ out.tops=[...top].sort(bySp);
  out.wake=top.filter(m=>earOf(m)>=out.tHi).sort(bySp);
  out.doubt=top.filter(m=>earOf(m)<out.tLo).sort(bySp);
  return out;
